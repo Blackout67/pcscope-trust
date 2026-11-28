@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>PCScope TRUST — planche de design v2 (cartes)</title>
+<style>
+.dark{
+  --bg:#06101F; --card:#0D1B30; --card2:#112440; --ink:#E9EEF5; --ink2:#9DAABB; --line:#1B2E4A;
+  --accent:#3D9BFF; --data:#00D4E8; --track:#1A2C47;
+  --ok:#2BD184; --warn:#F5A623; --bad:#F25555; --na:#6B7A90;
+  --shadow:0 1px 0 rgba(255,255,255,.04) inset, 0 1px 2px rgba(0,0,0,.5), 0 8px 24px -6px rgba(0,0,0,.55);
+}
+.light{
+  --bg:#F2F4F7; --card:#FFFFFF; --card2:#F7F9FB; --ink:#0B1626; --ink2:#556273; --line:#E4E8EE;
+  --accent:#0868D8; --data:#0A8FA0; --track:#E8ECF1;
+  --ok:#14864F; --warn:#B26A00; --bad:#C62828; --na:#7A8696;
+  --shadow:0 1px 2px rgba(16,24,40,.06), 0 6px 20px -4px rgba(16,24,40,.10);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;background:#DDE1E6;color:#0B1626;padding:48px 40px 80px;font-size:15px;line-height:1.45}
+.num{font-variant-numeric:tabular-nums}
+.mono{font-family:"Cascadia Mono",Consolas,monospace;font-size:13px}
+.disp{font-family:"Segoe UI Variable Display","Segoe UI",sans-serif}
+h1.doc{font-weight:600;font-size:28px;margin-bottom:6px}
+p.lead{color:#4B5869;max-width:820px;margin-bottom:36px}
+h2.sec{font-weight:600;font-size:19px;margin:52px 0 18px}
+.row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.cap{font-size:13px;color:#4B5869;margin-top:10px;max-width:760px}
+
+/* Fenêtre */
+.win{width:780px;background:var(--bg);color:var(--ink);border-radius:10px;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.12),0 24px 60px -20px rgba(0,0,0,.35)}
+.bar{display:flex;align-items:center;gap:12px;padding:14px 24px}
+.bar .t{font-weight:600}
+.bar .t b{color:var(--accent)}
+.bar .sp{flex:1}
+.seg{display:flex;font-size:13px;background:var(--card);box-shadow:var(--shadow);border-radius:7px;padding:3px}
+.seg span{padding:4px 12px;border-radius:5px;color:var(--ink2)}
+.seg span.on{background:var(--accent);color:#fff}
+.dark .seg span.on{color:#06101F}
+.main{padding:4px 24px 24px}
+.machine{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:16px}
+.machine h2{font-size:22px;font-weight:600}
+.machine span{font-size:13px;color:var(--ink2)}
+
+/* Cartes */
+.card{background:var(--card);border-radius:10px;box-shadow:var(--shadow);padding:18px 20px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px}
+.score{display:flex;gap:18px;align-items:center}
+.score .lbl{font-size:14px;color:var(--ink2);margin-bottom:2px}
+.score .val{font-size:44px;font-weight:600;line-height:1;letter-spacing:-1px}
+.score .val small{font-size:17px;color:var(--ink2);font-weight:400;letter-spacing:0}
+.score .say{font-weight:600;margin-top:6px}
+.score .hint{font-size:12.5px;color:var(--ink2);margin-top:2px}
+.gauge{flex:none}
+.gauge .trk{stroke:var(--track)}
+.ok{color:var(--ok)} .warn{color:var(--warn)} .bad{color:var(--bad)} .na{color:var(--na)}
+.uses{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:13px;color:var(--ink2)}
+.uses i{font-style:normal;margin-right:4px}
+
+.verdict{display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center;margin-bottom:14px}
+.vbadge{width:48px;height:48px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--warn) 16%,transparent)}
+.vt{font-size:18px;font-weight:600}
+.vs{font-size:13.5px;color:var(--ink2)}
+.btn{font:inherit;font-size:13.5px;padding:8px 16px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.btn.fill{background:var(--accent);border-color:var(--accent);color:#fff}
+.dark .btn.fill{color:#06101F}
+
+.neg{list-style:none;margin-top:12px}
+.neg li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.neg li em{font-style:normal;color:var(--ink2);font-size:13px}
+.neg li b{font-weight:600}
+
+/* Cartes composants */
+.comp .hd{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.ico{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;background:var(--card2);color:var(--accent)}
+.comp .name{font-weight:600;font-size:14px}
+.comp .key{font-size:26px;font-weight:600;letter-spacing:-.5px;line-height:1.1}
+.comp .sub{font-size:12.5px;color:var(--ink2);margin-bottom:12px;min-height:34px}
+.meter{margin-top:8px}
+.meter .l{display:flex;justify-content:space-between;font-size:12px;color:var(--ink2);margin-bottom:4px}
+.meter .b{height:6px;border-radius:3px;background:var(--track);overflow:hidden}
+.meter .b i{display:block;height:100%;border-radius:3px}
+.mini{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.mini .card{padding:14px 16px}
+.mini .n{font-size:13px;color:var(--ink2)}
+.mini .v{font-weight:600;font-size:14px;margin-top:2px}
+.mini .s{font-size:12.5px;margin-top:4px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px;background:currentColor}
+.foot{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
+
+/* Détail */
+.crumb{font-size:13.5px;color:var(--ink2);margin-bottom:12px}
+.crumb a{color:var(--accent);text-decoration:none}
+.split{display:grid;grid-template-columns:1.1fr 1fr;gap:14px}
+.facts{display:grid;grid-template-columns:1fr auto;font-size:14px}
+.facts div{padding:9px 0;border-top:1px solid var(--line)}
+.facts div:nth-child(-n+2){border-top:0}
+.facts .k{color:var(--ink2)}
+.facts .v{text-align:right;font-weight:600}
+.note{font-size:13.5px;color:var(--ink2);margin-top:12px}
+.bars .r{display:grid;grid-template-columns:110px 1fr 44px;gap:12px;align-items:center;padding:9px 0;font-size:14px;border-top:1px solid var(--line)}
+.bars .r:first-child{border-top:0}
+.bars .r .b{height:8px;border-radius:4px;background:var(--track);overflow:hidden}
+.bars .r .b i{display:block;height:100%;background:var(--accent);border-radius:4px}
+.bars .r span:last-child{text-align:right;font-weight:600}
+.btnrow{display:flex;gap:10px;margin-top:14px}
+</style>
+</head>
+<body>
+
+<h1 class="doc">PCScope TRUST — planche v2 : cartes et ombres</h1>
+<p class="lead">Même exemple fictif. Deux scores séparés : <b>Usure</b> (0 = comme neuf, 100 = à bout) et <b>Performance</b> (0 à 100, plus haut = plus puissant). Cartes posées sur un fond légèrement teinté, ombres douces sur deux niveaux, rayon 10 px sur les cartes seulement. Pas de dégradé, pas de halo, pas de bande de couleur.</p>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="logo" viewBox="0 0 64 64">
+    <circle cx="27" cy="27" r="21" fill="none" stroke="var(--accent)" stroke-width="5"/>
+    <path d="M42 42 L58 58" stroke="var(--accent)" stroke-width="7" stroke-linecap="round"/>
+    <rect x="17" y="17" width="20" height="20" rx="2" fill="none" stroke="var(--ink)" stroke-width="2.5"/>
+    <path d="M22 17v-4M27 17v-4M32 17v-4M22 37v4M27 37v4M32 37v4M17 22h-4M17 27h-4M17 32h-4M37 22h4M37 27h4M37 32h4" stroke="var(--ink)" stroke-width="2"/>
+    <rect x="21" y="28" width="3" height="5" fill="var(--data)"/><rect x="25.5" y="25" width="3" height="8" fill="var(--data)"/><rect x="30" y="21.5" width="3" height="11.5" fill="var(--data)"/>
+  </symbol>
+  <symbol id="i-bat" viewBox="0 0 24 24"><rect x="3" y="7" width="16" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M21 10.5v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><rect x="5.5" y="9.5" width="7" height="5" rx="1" fill="currentColor"/></symbol>
+  <symbol id="i-disk" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 10h8M6 14h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="17.5" cy="12" r="1.3" fill="currentColor"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="9.5" y="9.5" width="5" height="5" fill="currentColor"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-ram" viewBox="0 0 24 24"><rect x="2.5" y="7" width="19" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6.5 10v3M10.5 10v3M14.5 10v3M18.5 10v3M5 16v2.5M19 16v2.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4 L21 19 H3 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="16.6" r="1.1" fill="currentColor"/></symbol>
+</svg>
+
+<h2 class="sec">1. Écran Résumé — sombre</h2>
+<template id="resume">
+  <div class="bar"><svg width="24" height="24"><use href="#logo"/></svg><span class="t">PC<b>Scope</b> TRUST</span><span class="sp"></span><div class="seg"><span data-mode="light">Clair</span><span data-mode="dark">Sombre</span></div></div>
+  <div class="main">
+    <div class="machine"><h2>Dell Latitude 5420</h2><span>Service tag 7H2K9L3 · analysé le 28/11/2026 à 14:32</span></div>
+
+    <div class="grid2">
+      <div class="card score">
+        <svg class="gauge" width="104" height="104" viewBox="0 0 120 120" data-gauge="34" data-color="var(--warn)"></svg>
+        <div>
+          <div class="lbl">Usure</div>
+          <div class="val num">34<small> / 100</small></div>
+          <div class="say warn">Usure moyenne</div>
+          <div class="hint">0 = comme neuf · 100 = à bout</div>
+        </div>
+      </div>
+      <div class="card score">
+        <svg class="gauge" width="104" height="104" viewBox="0 0 120 120" data-gauge="58" data-color="var(--accent)"></svg>
+        <div>
+          <div class="lbl">Performance</div>
+          <div class="val num">58<small> / 100</small></div>
+          <div class="say" style="color:var(--accent)">Correcte pour son âge</div>
+          <div class="uses"><span><i class="ok">✓</i>Bureautique</span><span><i class="ok">✓</i>Vidéo, photo</span><span><i class="bad">✕</i>Jeux récents</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <div class="verdict">
+        <div class="vbadge warn"><svg width="24" height="24"><use href="#i-warn"/></svg></div>
+        <div><div class="vt warn">À négocier</div><div class="vs">Machine saine. Batterie usée et Windows non activé. Contrôles réalisés : 9 sur 11.</div></div>
+        <button class="btn">Voir le détail</button>
+      </div>
+      <ul class="neg">
+        <li><span><b>Batterie</b> à 59 % de sa capacité</span><em>remplacement ≈ 45 000 F</em></li>
+        <li><span><b>Windows 11 Pro</b> non activé</span><em>licence à fournir</em></li>
+        <li><span><b>SSD</b> : 38 To écrits, 9 200 heures</span><em>usage intensif</em></li>
+      </ul>
+    </div>
+
+    <div class="grid4">
+      <div class="card comp">
+        <div class="hd"><div class="ico"><svg width="18" height="18"><use href="#i-bat"/></svg></div><span class="name">Batterie</span></div>
+        <div class="key num warn">59 %</div><div class="sub">de la capacité d'origine · cycles non fournis</div>
+        <div class="meter"><div class="l"><span>Usure</span><span class="num">41</span></div><div class="b"><i style="width:41%;background:var(--warn)"></i></div></div>
+      </div>
+      <div class="card comp">
+        <div class="hd"><div class="ico"><svg width="18" height="18"><use href="#i-disk"/></svg></div><span class="name">Disque</span></div>
+        <div class="key num ok">92 %</div><div class="sub">de vie restante · SMART bon · 34 °C</div>
+        <div class="meter"><div class="l"><span>Usure</span><span class="num">8</span></div><div class="b"><i style="width:8%;background:var(--ok)"></i></div></div>
+        <div class="meter"><div class="l"><span>Performance</span><span class="num">71</span></div><div class="b"><i style="width:71%;background:var(--accent)"></i></div></div>
+      </div>
+      <div class="card comp">
+        <div class="hd"><div class="ico"><svg width="18" height="18"><use href="#i-cpu"/></svg></div><span class="name">Processeur</span></div>
+        <div class="key num">i5-1145G7</div><div class="sub">4 cœurs · 2,6 GHz · temp. non fournie</div>
+        <div class="meter"><div class="l"><span>Performance</span><span class="num">52</span></div><div class="b"><i style="width:52%;background:var(--accent)"></i></div></div>
+      </div>
+      <div class="card comp">
+        <div class="hd"><div class="ico"><svg width="18" height="18"><use href="#i-ram"/></svg></div><span class="name">Mémoire</span></div>
+        <div class="key num">16 Go</div><div class="sub">DDR4 3200 · 1 barrette · 1 emplacement libre</div>
+        <div class="meter"><div class="l"><span>Performance</span><span class="num">64</span></div><div class="b"><i style="width:64%;background:var(--accent)"></i></div></div>
+      </div>
+    </div>
+
+    <div class="mini">
+      <div class="card"><div class="n">Écran et ports</div><div class="v">1920 × 1080</div><div class="s ok"><span class="dot"></span>Wi-Fi, webcam OK</div></div>
+      <div class="card"><div class="n">Pièces d'origine</div><div class="v">À comparer</div><div class="s na"><span class="dot"></span>Ouvrir Dell</div></div>
+      <div class="card"><div class="n">Âge</div><div class="v">BIOS 2021</div><div class="s ok"><span class="dot"></span>Cohérent</div></div>
+      <div class="card"><div class="n">Windows</div><div class="v">11 Pro</div><div class="s bad"><span class="dot"></span>Non activé</div></div>
+    </div>
+
+    <div class="foot"><button class="btn">Enregistrer en HTML</button><button class="btn fill">Exporter en PDF</button></div>
+  </div>
+</template>
+<div class="win dark" data-tpl="resume"></div>
+<div class="cap">En sombre, les cartes se détachent par une teinte plus claire et une ombre plus profonde (une ombre seule ne se voit pas sur fond foncé).</div>
+
+<h2 class="sec">2. Écran Résumé — clair</h2>
+<div class="win light" data-tpl="resume"></div>
+<div class="cap">En clair : cartes blanches sur fond gris très pâle, ombre courte + ombre diffuse. C'est aussi le style du rapport PDF.</div>
+
+<h2 class="sec">3. Détails des deux scores</h2>
+<div class="row">
+  <div class="win dark" style="width:640px">
+    <div class="bar"><svg width="24" height="24"><use href="#logo"/></svg><span class="t">PC<b>Scope</b> TRUST</span></div>
+    <div class="main">
+      <div class="crumb"><a href="#">← Résumé</a> · Comment est calculée l'usure</div>
+      <div class="card" style="margin-bottom:14px">
+        <div class="bars num">
+          <div class="r"><span>Batterie</span><div class="b"><i style="width:41%;background:var(--warn)"></i></div><span>41</span></div>
+          <div class="r"><span>Disque</span><div class="b"><i style="width:8%;background:var(--ok)"></i></div><span>8</span></div>
+          <div class="r"><span>Âge</span><div class="b"><i style="width:72%;background:var(--warn)"></i></div><span>72</span></div>
+          <div class="r"><span>Chaleur</span><div class="b"><i style="width:0"></i></div><span class="na">—</span></div>
+        </div>
+        <div class="note">Usure = batterie 40 % + disque 40 % + âge 20 %. Un élément non fourni (ici la chaleur) est retiré du calcul et signalé, jamais compté comme bon.</div>
+      </div>
+      <div class="card">
+        <div class="facts num">
+          <div class="k">Capacité d'origine</div><div class="v">54 000 mWh</div>
+          <div class="k">Capacité actuelle</div><div class="v">31 860 mWh</div>
+          <div class="k">Données écrites (SSD)</div><div class="v">38 To</div>
+          <div class="k">Heures du disque</div><div class="v">9 200 h</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="win light" style="width:640px">
+    <div class="bar"><svg width="24" height="24"><use href="#logo"/></svg><span class="t">PC<b>Scope</b> TRUST</span></div>
+    <div class="main">
+      <div class="crumb"><a href="#">← Résumé</a> · Comment est calculée la performance</div>
+      <div class="card" style="margin-bottom:14px">
+        <div class="bars num">
+          <div class="r"><span>Processeur</span><div class="b"><i style="width:52%"></i></div><span>52</span></div>
+          <div class="r"><span>Mémoire</span><div class="b"><i style="width:64%"></i></div><span>64</span></div>
+          <div class="r"><span>Disque</span><div class="b"><i style="width:71%"></i></div><span>71</span></div>
+          <div class="r"><span>Graphique</span><div class="b"><i style="width:44%"></i></div><span>44</span></div>
+        </div>
+        <div class="note">Mesuré sur place par un test rapide (environ 1 minute) avec l'outil de mesure intégré à Windows. 100 = PC portable neuf haut de gamme de 2026.</div>
+      </div>
+      <div class="card">
+        <div class="facts">
+          <div class="k">Test de performance</div><div class="v">Fait à 14:33</div>
+          <div class="k">Sur secteur</div><div class="v ok">Oui</div>
+        </div>
+        <div class="note">À lancer branché sur secteur : sur batterie, Windows bride le processeur et le score baisse.</div>
+        <div class="btnrow"><button class="btn fill">Relancer le test</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// jauges en arc (270°)
+document.querySelectorAll('[data-gauge]').forEach(s=>{
+  const v=+s.dataset.gauge, c=s.dataset.color, r=50, L=2*Math.PI*r, A=L*0.75;
+  s.innerHTML=`<g transform="rotate(135 60 60)" fill="none" stroke-width="10" stroke-linecap="round">
+    <circle class="trk" cx="60" cy="60" r="${r}" stroke-dasharray="${A} ${L}"/>
+    <circle cx="60" cy="60" r="${r}" stroke="${c}" stroke-dasharray="${A*v/100} ${L}"/></g>`;
+});
+document.querySelectorAll('[data-tpl]').forEach(el=>{
+  el.appendChild(document.getElementById(el.dataset.tpl).content.cloneNode(true));
+  const mode=el.classList.contains('dark')?'dark':'light';
+  el.querySelector(`[data-mode="${mode}"]`).classList.add('on');
+  el.querySelectorAll('[data-gauge]').forEach(s=>{
+    const v=+s.dataset.gauge, c=s.dataset.color, r=50, L=2*Math.PI*r, A=L*0.75;
+    s.innerHTML=`<g transform="rotate(135 60 60)" fill="none" stroke-width="10" stroke-linecap="round">
+      <circle class="trk" cx="60" cy="60" r="${r}" stroke-dasharray="${A} ${L}"/>
+      <circle cx="60" cy="60" r="${r}" stroke="${c}" stroke-dasharray="${A*v/100} ${L}"/></g>`;
+  });
+});
+</script>
+</body>
+</html>

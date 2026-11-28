@@ -1,0 +1,5 @@
+# Rapports générés : ils contiennent des numéros de série
+rapports/
+*.log
+Thumbs.db
+desktop.ini

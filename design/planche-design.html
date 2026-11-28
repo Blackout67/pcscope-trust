@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>PCScope TRUST — planche de design</title>
+<style>
+/* ---------- Jetons de couleur ---------- */
+.dark{
+  --bg:#071426; --surface:#0B1C33; --ink:#E9EEF5; --ink2:#A5B1C2; --rule:#1D3352;
+  --accent:#3D9BFF; --data:#00D4E8;
+  --ok:#21C77A; --warn:#F5A623; --bad:#EF4444; --na:#6B7A90;
+}
+.light{
+  --bg:#FFFFFF; --surface:#F4F6F9; --ink:#071426; --ink2:#4B5869; --rule:#DCE2EA;
+  --accent:#0868D8; --data:#0A8FA0;
+  --ok:#14864F; --warn:#B26A00; --bad:#C62828; --na:#7A8696;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;background:#E7EAEE;color:#071426;padding:48px 40px 80px;font-size:15px;line-height:1.45}
+.mono{font-family:"Cascadia Mono",Consolas,monospace;font-size:13.5px}
+.num{font-variant-numeric:tabular-nums}
+h1.doc{font-family:"Segoe UI Variable Display","Segoe UI",sans-serif;font-weight:600;font-size:28px;margin-bottom:6px}
+p.lead{color:#4B5869;max-width:760px;margin-bottom:40px}
+h2.sec{font-weight:600;font-size:19px;margin:56px 0 18px;padding-top:18px;border-top:1px solid #C9D0D9}
+.row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.cap{font-size:13px;color:#4B5869;margin-top:8px}
+
+/* ---------- Identité ---------- */
+.brand{width:420px;height:220px;display:flex;align-items:center;justify-content:center;gap:18px;border:1px solid #C9D0D9}
+.brand.dark{background:var(--bg)} .brand.light{background:var(--bg)}
+.word{font-family:"Segoe UI Variable Display","Segoe UI",sans-serif;font-weight:700;font-size:34px;letter-spacing:-.5px;color:var(--ink);line-height:1}
+.word b{color:var(--accent);font-weight:700}
+.word small{display:block;font-weight:400;font-size:15px;letter-spacing:0;color:var(--ink2);margin-top:6px}
+.swatches{display:grid;grid-template-columns:repeat(4,150px);gap:0;border:1px solid #C9D0D9}
+.sw{height:96px;padding:10px;font-size:12.5px;display:flex;flex-direction:column;justify-content:flex-end}
+.sw span{display:block;opacity:.85}
+
+/* ---------- Fenêtre ---------- */
+.win{width:640px;background:var(--bg);color:var(--ink);border:1px solid #9AA5B4}
+.bar{display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--rule)}
+.bar .t{font-weight:600;font-size:15px}
+.bar .t b{color:var(--accent)}
+.bar .sp{flex:1}
+.bar .lnk{font-size:13.5px;color:var(--ink2)}
+.btn{font:inherit;font-size:13.5px;padding:6px 14px;border:1px solid var(--accent);color:var(--accent);background:transparent;cursor:pointer;border-radius:2px}
+.btn.fill{background:var(--accent);color:#fff}
+.dark .btn.fill{color:#071426}
+.body{padding:26px 28px 28px}
+.machine{font-size:13.5px;color:var(--ink2);margin-bottom:18px}
+.machine strong{color:var(--ink);font-weight:600}
+.verdict{display:flex;align-items:baseline;gap:22px;margin-bottom:6px}
+.score{font-family:"Segoe UI Variable Display","Segoe UI",sans-serif;font-size:64px;font-weight:600;line-height:1;letter-spacing:-2px}
+.score small{font-size:22px;color:var(--ink2);letter-spacing:0;font-weight:400}
+.vword{font-size:24px;font-weight:600}
+.vsub{color:var(--ink2);margin-bottom:6px}
+.cover{font-size:13.5px;color:var(--ink2);margin-bottom:22px}
+.cover b{color:var(--ink);font-weight:600}
+.k{display:inline-block;width:10px;height:10px;margin-right:8px;vertical-align:0}
+.ok{color:var(--ok)} .warn{color:var(--warn)} .bad{color:var(--bad)} .na{color:var(--na)}
+.k.ok{background:var(--ok)} .k.warn{background:var(--warn)} .k.bad{background:var(--bad)} .k.na{background:transparent;border:1.5px solid var(--na)}
+h3{font-size:15px;font-weight:600;margin:0 0 8px}
+ol.neg{list-style:none;counter-reset:n;margin-bottom:24px;border-top:1px solid var(--rule)}
+ol.neg li{counter-increment:n;display:grid;grid-template-columns:28px 1fr auto;gap:8px;padding:9px 0;border-bottom:1px solid var(--rule)}
+ol.neg li::before{content:counter(n);color:var(--ink2)}
+ol.neg li em{font-style:normal;color:var(--ink2);font-size:13.5px}
+table.parts{width:100%;border-collapse:collapse;margin-bottom:22px}
+table.parts td{padding:8px 0;border-bottom:1px solid var(--rule);vertical-align:baseline}
+table.parts tr:first-child td{border-top:1px solid var(--rule)}
+table.parts td:first-child{width:130px;font-weight:600}
+table.parts td:nth-child(2){color:var(--ink2)}
+table.parts td:last-child{text-align:right;width:120px}
+.foot{display:flex;gap:10px;justify-content:flex-end}
+
+/* ---------- Détail ---------- */
+.crumb{font-size:13.5px;color:var(--ink2);margin-bottom:14px}
+.crumb a{color:var(--accent);text-decoration:none}
+.big{font-family:"Segoe UI Variable Display","Segoe UI",sans-serif;font-size:72px;font-weight:600;line-height:1;letter-spacing:-2px}
+.biglabel{color:var(--ink2);margin:6px 0 18px}
+.gauge{position:relative;height:10px;background:var(--surface);border:1px solid var(--rule);margin-bottom:6px}
+.gauge i{position:absolute;inset:0 auto 0 0;background:var(--warn)}
+.gauge u{position:absolute;top:-4px;bottom:-4px;width:1px;background:var(--ink2)}
+.scale{display:flex;justify-content:space-between;font-size:12px;color:var(--ink2);margin-bottom:22px}
+dl.facts{display:grid;grid-template-columns:170px 1fr;border-top:1px solid var(--rule);margin-bottom:20px}
+dl.facts dt,dl.facts dd{padding:8px 0;border-bottom:1px solid var(--rule)}
+dl.facts dt{color:var(--ink2)}
+.explain{background:var(--surface);padding:14px 16px;margin-bottom:18px}
+.src{font-size:12.5px;color:var(--ink2)}
+.nav{display:flex;justify-content:space-between;margin-top:18px;font-size:13.5px}
+.nav a{color:var(--accent);text-decoration:none}
+.serial td:nth-child(2){color:var(--ink)!important}
+</style>
+</head>
+<body>
+
+<h1 class="doc">PCScope TRUST — planche de design</h1>
+<p class="lead">Exemple fictif (Dell Latitude 5420), pour juger le rendu. Identité reprise de la conversation ChatGPT : nom, loupe + puce + barres, palette bleu nuit / bleu / cyan, verdicts vert / orange / rouge. Le logo est redessiné à plat, sans halo ni dégradé, pour respecter tes interdits.</p>
+
+<!-- ================= IDENTITÉ ================= -->
+<h2 class="sec">1. Logo</h2>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="logo" viewBox="0 0 64 64">
+    <circle cx="27" cy="27" r="21" fill="none" stroke="var(--accent)" stroke-width="5"/>
+    <path d="M42 42 L58 58" stroke="var(--accent)" stroke-width="7" stroke-linecap="square"/>
+    <rect x="17" y="17" width="20" height="20" fill="none" stroke="var(--ink)" stroke-width="2.5"/>
+    <path d="M22 17v-4M27 17v-4M32 17v-4M22 37v4M27 37v4M32 37v4M17 22h-4M17 27h-4M17 32h-4M37 22h4M37 27h4M37 32h4" stroke="var(--ink)" stroke-width="2"/>
+    <rect x="21" y="28" width="3" height="5" fill="var(--data)"/>
+    <rect x="25.5" y="25" width="3" height="8" fill="var(--data)"/>
+    <rect x="30" y="21.5" width="3" height="11.5" fill="var(--data)"/>
+  </symbol>
+</svg>
+<div class="row">
+  <div>
+    <div class="brand dark"><svg width="84" height="84"><use href="#logo"/></svg><div class="word">PC<b>Scope</b><small>TRUST · vérif avant achat</small></div></div>
+    <div class="cap">Sur fond sombre</div>
+  </div>
+  <div>
+    <div class="brand light"><svg width="84" height="84"><use href="#logo"/></svg><div class="word">PC<b>Scope</b><small>TRUST · vérif avant achat</small></div></div>
+    <div class="cap">Sur fond clair</div>
+  </div>
+  <div>
+    <div class="row" style="gap:12px">
+      <div class="brand dark" style="width:96px;height:96px"><svg width="48" height="48"><use href="#logo"/></svg></div>
+      <div class="brand light" style="width:96px;height:96px"><svg width="48" height="48"><use href="#logo"/></svg></div>
+      <div class="brand dark" style="width:40px;height:40px"><svg width="22" height="22"><use href="#logo"/></svg></div>
+    </div>
+    <div class="cap">Icône de l'exe / onglet — reste lisible en 16 px</div>
+  </div>
+</div>
+
+<h2 class="sec">2. Couleurs et texte</h2>
+<div class="row">
+  <div>
+    <div class="swatches">
+      <div class="sw" style="background:#071426;color:#E9EEF5">Bleu nuit<span>#071426 fond sombre</span></div>
+      <div class="sw" style="background:#087BFF;color:#fff">Bleu<span>#087BFF actions</span></div>
+      <div class="sw" style="background:#00D4E8;color:#071426">Cyan<span>#00D4E8 données</span></div>
+      <div class="sw" style="background:#fff;color:#071426">Blanc<span>#FFFFFF fond clair</span></div>
+      <div class="sw" style="background:#21C77A;color:#071426">Vert<span>bon état</span></div>
+      <div class="sw" style="background:#F5A623;color:#071426">Orange<span>à négocier</span></div>
+      <div class="sw" style="background:#EF4444;color:#fff">Rouge<span>risque</span></div>
+      <div class="sw" style="background:#A5B1C2;color:#071426">Gris<span>non vérifié</span></div>
+    </div>
+    <div class="cap">En mode clair, vert / orange / rouge sont foncés d'un cran pour rester lisibles sur blanc.</div>
+  </div>
+  <div style="max-width:360px">
+    <div style="font-family:'Segoe UI Variable Display','Segoe UI';font-weight:600;font-size:40px;line-height:1">74 / 100</div>
+    <div style="font-weight:600;font-size:18px;margin:10px 0 4px">Segoe UI — déjà dans Windows</div>
+    <div style="color:#4B5869;margin-bottom:10px">Aucune police à embarquer sur la clé : rapide et identique sur tous les PC Windows.</div>
+    <div class="mono">SN 5CG1234XYZ · Service tag 7H2K9L3</div>
+    <div class="cap">Police à chasse fixe pour les numéros de série : on distingue O/0 et l/1.</div>
+  </div>
+</div>
+
+<!-- ================= ÉCRAN RÉSUMÉ ================= -->
+<h2 class="sec">3. Écran Résumé — sombre et clair</h2>
+<div class="row">
+<!-- version sombre et claire générées par le même gabarit -->
+<template id="resume">
+  <div class="bar"><svg width="22" height="22"><use href="#logo"/></svg><span class="t">PC<b>Scope</b> TRUST</span><span class="sp"></span><span class="lnk">Clair / Sombre</span></div>
+  <div class="body">
+    <div class="machine"><strong>Dell Latitude 5420</strong> · Service tag 7H2K9L3 · analysé le 28/11/2026 à 14:32</div>
+    <div class="verdict"><span class="score num">74<small> / 100</small></span><span class="vword warn"><span class="k warn"></span>À négocier</span></div>
+    <div class="vsub">Machine saine, mais la batterie est usée et Windows n'est pas activé.</div>
+    <div class="cover">Contrôles réalisés : <b>9 sur 11</b> — température CPU et cycles batterie non fournis par ce PC.</div>
+
+    <h3>À négocier avec le vendeur</h3>
+    <ol class="neg">
+      <li><span>Batterie usée à 41 %</span><em>remplacement ≈ 45 000 F</em></li>
+      <li><span>Windows 11 Pro non activé</span><em>licence à fournir</em></li>
+      <li><span>SSD : 38 To écrits, 9 200 heures</span><em>usage intensif</em></li>
+    </ol>
+
+    <table class="parts num">
+      <tr><td>Batterie</td><td>59 % de santé</td><td class="warn"><span class="k warn"></span>À négocier</td></tr>
+      <tr><td>Disque</td><td>SMART bon · 92 % de vie</td><td class="ok"><span class="k ok"></span>Bon</td></tr>
+      <tr><td>Processeur</td><td>i5-1145G7 · 4 cœurs</td><td class="ok"><span class="k ok"></span>Bon</td></tr>
+      <tr><td>Mémoire</td><td>16 Go DDR4 · 1 emplacement libre</td><td class="ok"><span class="k ok"></span>Bon</td></tr>
+      <tr><td>Écran et ports</td><td>1920 × 1080 · Wi-Fi · webcam</td><td class="ok"><span class="k ok"></span>Bon</td></tr>
+      <tr><td>Pièces</td><td>à comparer chez Dell</td><td class="na"><span class="k na"></span>À vérifier</td></tr>
+      <tr><td>Âge</td><td>BIOS 2021 · Windows installé 2024</td><td class="ok"><span class="k ok"></span>Cohérent</td></tr>
+      <tr><td>Windows</td><td>11 Pro · non activé</td><td class="bad"><span class="k bad"></span>Problème</td></tr>
+    </table>
+    <div class="foot"><button class="btn">Enregistrer en HTML</button><button class="btn fill">Exporter en PDF</button></div>
+  </div>
+</template>
+  <div><div class="win dark" data-tpl="resume"></div><div class="cap">Sombre — par défaut, lisible chez le vendeur en intérieur</div></div>
+  <div><div class="win light" data-tpl="resume"></div><div class="cap">Clair — aussi le style du rapport exporté / imprimé</div></div>
+</div>
+
+<!-- ================= DÉTAILS ================= -->
+<h2 class="sec">4. Écrans de détail — une information importante à la fois</h2>
+<div class="row">
+  <div>
+  <div class="win dark">
+    <div class="bar"><svg width="22" height="22"><use href="#logo"/></svg><span class="t">PC<b>Scope</b> TRUST</span><span class="sp"></span><span class="lnk">Clair / Sombre</span></div>
+    <div class="body">
+      <div class="crumb"><a href="#">← Résumé</a> · Batterie</div>
+      <div class="big num warn">59 %</div>
+      <div class="biglabel">de la capacité d'origine — <span class="warn">usure moyenne</span></div>
+      <div class="gauge"><i style="width:59%"></i><u style="left:50%"></u><u style="left:80%"></u></div>
+      <div class="scale num" style="position:relative;height:16px"><span style="position:absolute;left:0">0</span><span style="position:absolute;left:50%;transform:translateX(-50%)">50</span><span style="position:absolute;left:80%;transform:translateX(-50%)">80</span><span style="position:absolute;right:0">100</span></div>
+      <div class="scale" style="margin-top:-14px"><span class="bad">moins de 50 : rouge</span><span class="warn">50 à 80 : orange</span><span class="ok">plus de 80 : vert</span></div>
+      <dl class="facts num">
+        <dt>Capacité d'origine</dt><dd>54 000 mWh</dd>
+        <dt>Capacité actuelle</dt><dd>31 860 mWh</dd>
+        <dt>Cycles</dt><dd class="na">non fourni par ce PC</dd>
+        <dt>Fabrication</dt><dd>2021</dd>
+      </dl>
+      <div class="explain">Autonomie réduite d'environ 40 %. Prévoir une batterie neuve dans l'année : à déduire du prix.</div>
+      <div class="src">Source : powercfg /batteryreport (Windows)</div>
+      <div class="nav"><a href="#">← Âge</a><span>1 / 9</span><a href="#">Disque →</a></div>
+    </div>
+  </div>
+  <div class="cap">Le chiffre clé en grand, puis les faits, puis ce que ça veut dire.</div>
+  </div>
+
+  <div>
+  <div class="win light">
+    <div class="bar"><svg width="22" height="22"><use href="#logo"/></svg><span class="t">PC<b>Scope</b> TRUST</span><span class="sp"></span><span class="lnk">Clair / Sombre</span></div>
+    <div class="body">
+      <div class="crumb"><a href="#">← Résumé</a> · Pièces d'origine</div>
+      <div class="big mono" style="font-size:44px;letter-spacing:0">7H2K9L3</div>
+      <div class="biglabel">Service tag de la machine</div>
+      <table class="parts serial"><tbody>
+        <tr><td>Disque</td><td class="mono">KXG60ZNV512G · SN 41FS10XQ</td><td></td></tr>
+        <tr><td>Mémoire 1</td><td class="mono">HMAA1GS6CJR6N · SN 3A1F22C0</td><td></td></tr>
+        <tr><td>Mémoire 2</td><td>emplacement libre</td><td></td></tr>
+        <tr><td>Batterie</td><td class="mono">SMP 0FDRT · SN 1452</td><td></td></tr>
+        <tr><td>Carte mère</td><td class="mono">Dell 0M5RK3</td><td></td></tr>
+      </tbody></table>
+      <div class="explain">Compare ces pièces à la configuration d'usine sur le site officiel. Le lien ne s'ouvre que si tu cliques.</div>
+      <div class="foot" style="justify-content:flex-start"><button class="btn fill">Ouvrir la page Dell ↗</button></div>
+      <div class="nav"><a href="#">← Écran et ports</a><span>6 / 9</span><a href="#">Âge →</a></div>
+    </div>
+  </div>
+  <div class="cap">Numéros en police fixe ; bouton officiel selon la marque détectée.</div>
+  </div>
+</div>
+
+<h2 class="sec">5. Règles appliquées</h2>
+<ul style="margin-left:20px;max-width:760px">
+  <li>Séparation par filets fins, pas de cartes, pas d'ombres, angles droits (2 px sur les boutons seulement).</li>
+  <li>Verdict = petit carré de couleur + mot. Jamais la couleur seule (lisible aussi en impression noir et blanc).</li>
+  <li>« Contrôles réalisés 9 sur 11 » : une info manquante n'est jamais comptée comme bonne (idée « Confiance » de ChatGPT).</li>
+  <li>Pas de score sur 1 000 000 ni de benchmark : ça montre la puissance, pas l'usure, et c'est ce que les vendeurs exhibent (tes captures Lu Master).</li>
+  <li>Images 3D trouvées par ChatGPT (Dribbble, icônes isométriques) : inspiration seulement, droits non libres, pas reprises.</li>
+</ul>
+
+<script>
+document.querySelectorAll('[data-tpl]').forEach(el=>{
+  el.appendChild(document.getElementById(el.dataset.tpl).content.cloneNode(true));
+});
+</script>
+</body>
+</html>

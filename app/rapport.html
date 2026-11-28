@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PCScope TRUST — rapport</title>
+<style>
+.dark{
+  --bg1:#0B1A33;--bg2:#050D1A;--card:#0E1E36;--card2:#13284A;--ink:#EEF3F9;--ink2:#A9B6C8;--ink3:#7D8CA3;--line:#1C3150;
+  --accent:#3D9BFF;--accent2:#00D4E8;--track:#18294A;--ok:#2BD184;--warn:#F5A623;--bad:#F25555;
+  --shadow:0 1px 0 rgba(255,255,255,.05) inset,0 1px 2px rgba(0,0,0,.45),0 10px 28px -8px rgba(0,0,0,.6);
+}
+.light{
+  --bg1:#EAF1FB;--bg2:#F5F7FA;--card:#FFFFFF;--card2:#F3F6FA;--ink:#0B1626;--ink2:#4A586B;--ink3:#748196;--line:#E3E8EF;
+  --accent:#0868D8;--accent2:#0AA5BA;--track:#E7ECF2;--ok:#14864F;--warn:#B86E00;--bad:#C62828;
+  --shadow:0 1px 2px rgba(16,24,40,.06),0 8px 24px -6px rgba(16,24,40,.12);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;font-size:14.5px;line-height:1.5;color:var(--ink);
+  background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 380px) no-repeat,var(--bg2);-webkit-font-smoothing:antialiased}
+.num{font-variant-numeric:tabular-nums}
+.mono{font-family:"Cascadia Mono",Consolas,monospace;font-size:12.5px}
+.D{font-family:"Segoe UI Variable Display","Segoe UI",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 26px 40px}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}.na{color:var(--ink3)}
+a{color:var(--accent);text-decoration:none}
+a.card{color:inherit;display:block}
+a.card.score{display:flex}
+
+.bar{display:flex;align-items:center;gap:10px;padding:16px 0}
+.bar .t{font-family:"Segoe UI Variable Display","Segoe UI";font-weight:600;font-size:15px;letter-spacing:-.01em}
+.bar .t b{font-weight:600;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.bar .t span{font-weight:400;color:var(--ink3);margin-left:4px}
+.bar .sp{flex:1}
+.seg{display:flex;font-size:12.5px;font-weight:500;background:var(--card);box-shadow:var(--shadow);border-radius:8px;padding:3px}
+.seg button{font:inherit;border:0;background:none;padding:4px 12px;border-radius:6px;color:var(--ink2);cursor:pointer}
+.seg button.on{background:linear-gradient(180deg,var(--accent),color-mix(in srgb,var(--accent) 80%,#000));color:#fff}
+.machine{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.machine h1{font-family:"Segoe UI Variable Display","Segoe UI";font-size:23px;font-weight:600;letter-spacing:-.015em}
+.machine span{font-size:12.5px;color:var(--ink3)}
+.alert{font-size:13px;color:var(--warn);background:color-mix(in srgb,var(--warn) 10%,var(--card));border-radius:10px;padding:10px 14px;margin-bottom:14px}
+
+.card{background:var(--card);border-radius:12px;box-shadow:var(--shadow);padding:18px 20px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:14px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media (max-width:760px){.g2,.g3{grid-template-columns:1fr}.g4{grid-template-columns:1fr 1fr}}
+
+.score{display:flex;gap:18px;align-items:center;cursor:pointer}
+.score.u{background:linear-gradient(150deg,color-mix(in srgb,var(--warn) 13%,var(--card)) 0%,var(--card) 55%)}
+.score.p{background:linear-gradient(150deg,color-mix(in srgb,var(--accent) 14%,var(--card)) 0%,var(--card) 55%)}
+.score .lbl{font-size:13px;font-weight:500;color:var(--ink2)}
+.score .val{font-family:"Segoe UI Variable Display","Segoe UI";font-size:42px;font-weight:600;line-height:1.05;letter-spacing:-.03em}
+.score .val small{font-size:16px;color:var(--ink3);font-weight:400;letter-spacing:0;margin-left:2px}
+.score .say{font-weight:600;font-size:14px;margin-top:2px}
+.score .hint{font-size:12px;color:var(--ink3);margin-top:3px}
+.uses{display:flex;gap:6px 14px;flex-wrap:wrap;margin-top:6px;font-size:12.5px;color:var(--ink2)}
+.uses i{font-style:normal;font-weight:700;margin-right:3px}
+
+.verdict{margin-bottom:14px}
+.verdict.warn{background:linear-gradient(100deg,color-mix(in srgb,var(--warn) 10%,var(--card)) 0%,var(--card) 45%)}
+.verdict.bad{background:linear-gradient(100deg,color-mix(in srgb,var(--bad) 10%,var(--card)) 0%,var(--card) 45%)}
+.verdict.ok{background:linear-gradient(100deg,color-mix(in srgb,var(--ok) 10%,var(--card)) 0%,var(--card) 45%)}
+.vhead{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}
+.vbadge{width:44px;height:44px;border-radius:11px;display:grid;place-items:center;color:#fff}
+.vbadge.warn{background:linear-gradient(160deg,#F7B84B,#C97A00)}
+.vbadge.bad{background:linear-gradient(160deg,#F57373,#C62828)}
+.vbadge.ok{background:linear-gradient(160deg,#45D894,#14864F)}
+.vt{font-family:"Segoe UI Variable Display","Segoe UI";font-size:18px;font-weight:600;letter-spacing:-.01em}
+.vs{font-size:13px;color:var(--ink2)}
+.neg{list-style:none;margin-top:14px;counter-reset:n}
+.neg li{counter-increment:n;display:grid;grid-template-columns:22px 1fr auto;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:13.5px}
+.neg li::before{content:counter(n);color:var(--ink3);font-variant-numeric:tabular-nums}
+.neg li em{font-style:normal;color:var(--ink3);font-size:12.5px;text-align:right}
+.neg li b{font-weight:600}
+
+.comp{cursor:pointer;transition:transform .15s ease,box-shadow .15s ease}
+.comp:hover{transform:translateY(-1px)}
+.comp .hd{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.ico{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:var(--accent);flex:none;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 18%,var(--card)),var(--card2))}
+.comp .name{font-weight:600;font-size:13.5px;flex:1}
+.comp .st{font-size:12px;font-weight:600}
+.comp .key{font-family:"Segoe UI Variable Display","Segoe UI";font-size:25px;font-weight:600;letter-spacing:-.02em;line-height:1.15;word-break:break-word}
+.comp .key small{font-size:13px;font-weight:400;color:var(--ink3);letter-spacing:0;margin-left:4px}
+.comp .sub{font-size:12.5px;color:var(--ink2);margin:2px 0 12px;min-height:38px}
+.meter+.meter{margin-top:8px}
+.meter .l{display:flex;justify-content:space-between;font-size:12px;color:var(--ink3);margin-bottom:4px}
+.meter .l span:last-child{color:var(--ink);font-weight:600}
+.b6{height:6px;border-radius:3px;background:var(--track);overflow:hidden}
+.b6 i{display:block;height:100%;border-radius:3px}
+.b6 i.p{background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.b6 i.u{background:linear-gradient(90deg,var(--ok),var(--warn) 55%,var(--bad))}
+.mini .card{padding:13px 16px;cursor:pointer}
+.mini .n{font-size:12.5px;color:var(--ink3)}
+.mini .v{font-weight:600;font-size:14px}
+.mini .s{font-size:12.5px;margin-top:2px}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px;background:currentColor}
+.foot{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.btn{font:inherit;font-size:13px;font-weight:500;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08);cursor:pointer}
+.btn.fill{border:0;color:#fff;background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 88%,#fff),var(--accent))}
+.privacy{font-size:12px;color:var(--ink3);margin-top:22px;text-align:center}
+
+/* Détail */
+.view{display:none}.view.on{display:block}
+.crumb{font-size:13px;color:var(--ink3);margin-bottom:14px}
+.crumb a{font-weight:500}
+.hero{margin-bottom:14px}
+.hero .big{font-family:"Segoe UI Variable Display","Segoe UI";font-size:54px;font-weight:600;letter-spacing:-.03em;line-height:1}
+.hero .big small{font-size:18px;color:var(--ink3);font-weight:400;letter-spacing:0;margin-left:4px}
+.hero .cap{color:var(--ink2);margin-top:6px}
+.facts{display:grid;grid-template-columns:1fr auto;font-size:13.5px}
+.facts>div{padding:8px 0;border-top:1px solid var(--line)}
+.facts>div:nth-child(-n+2){border-top:0}
+.facts .k{color:var(--ink2);padding-right:16px}
+.facts .v{text-align:right;font-weight:600;word-break:break-word}
+.note{font-size:13px;color:var(--ink2);margin-top:12px}
+.rows .r{display:grid;grid-template-columns:110px 1fr 44px 36px;gap:12px;align-items:center;padding:9px 0;font-size:13.5px;border-top:1px solid var(--line)}
+.rows .r:first-child{border-top:0}
+.rows .r .w{font-size:12px;color:var(--ink3);text-align:right}
+.rows .r b{text-align:right;font-weight:600}
+.rows .b6{height:8px;border-radius:4px}
+.temps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.temps div{background:var(--card2);border-radius:9px;padding:10px 12px}
+.temps small{display:block;font-size:12px;color:var(--ink3)}
+.temps b{font-family:"Segoe UI Variable Display","Segoe UI";font-size:22px;font-weight:600;letter-spacing:-.02em}
+.spark{width:100%;height:70px;display:block;margin-top:6px}
+.pager{display:flex;justify-content:space-between;margin-top:16px;font-size:13px}
+.chk{list-style:none;font-size:13.5px}
+.chk li{padding:7px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between}
+.chk li:first-child{border-top:0}
+.stack>*+*{margin-top:14px}
+h3{font-size:14px;font-weight:600;margin-bottom:8px}
+
+@media print{
+  body{background:#fff}
+  .seg,.foot,.pager,.crumb{display:none!important}
+  .view{display:block!important;break-inside:avoid-page}
+  .view+.view{margin-top:24px}
+  .card{box-shadow:none;border:1px solid #E3E8EF}
+  .comp:hover{transform:none}
+}
+</style>
+</head>
+<body class="dark">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="logo" viewBox="0 0 64 64"><circle cx="27" cy="27" r="21" fill="none" stroke="var(--accent)" stroke-width="5"/><path d="M42 42 L58 58" stroke="var(--accent)" stroke-width="7" stroke-linecap="round"/><rect x="17" y="17" width="20" height="20" rx="2" fill="none" stroke="var(--ink)" stroke-width="2.5"/><path d="M22 17v-4M27 17v-4M32 17v-4M22 37v4M27 37v4M32 37v4M17 22h-4M17 27h-4M17 32h-4M37 22h4M37 27h4M37 32h4" stroke="var(--ink)" stroke-width="2"/><rect x="21" y="28" width="3" height="5" fill="var(--accent2)"/><rect x="25.5" y="25" width="3" height="8" fill="var(--accent2)"/><rect x="30" y="21.5" width="3" height="11.5" fill="var(--accent2)"/></symbol>
+  <symbol id="i-bat" viewBox="0 0 24 24"><rect x="3" y="7" width="16" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M21 10.5v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><rect x="5.5" y="9.5" width="7" height="5" rx="1" fill="currentColor"/></symbol>
+  <symbol id="i-disk" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 10h8M6 14h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="17.5" cy="12" r="1.3" fill="currentColor"/></symbol>
+  <symbol id="i-temp" viewBox="0 0 24 24"><path d="M10 4.5a2 2 0 0 1 4 0v9.2a4 4 0 1 1-4 0Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="17" r="1.8" fill="currentColor"/><path d="M12 15V9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="9.5" y="9.5" width="5" height="5" fill="currentColor"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-ram" viewBox="0 0 24 24"><rect x="2.5" y="7" width="19" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6.5 10v3M10.5 10v3M14.5 10v3M18.5 10v3M5 16v2.5M19 16v2.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-gpu" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="14.5" cy="11.5" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 9.5h3M6 13h3M5 17v2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4 L21 19 H3 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="16.6" r="1.1" fill="currentColor"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-bad" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+</svg>
+<div class="wrap" id="app"></div>
+
+<script>
+/*__DATA__*/
+</script>
+<script>
+(function () {
+  var D = window.DATA;
+  var app = document.getElementById('app');
+  if (!D) { app.innerHTML = '<p style="padding:40px">Aucune donnée. Lancez PCScope TRUST depuis « Lancer PCScope.cmd ».</p>'; return; }
+
+  // ---------- utilitaires ----------
+  function esc(s) { return s == null ? '' : String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function n(v, d) { if (v == null || v === '' || isNaN(v)) return null; return Number(v).toLocaleString('fr-FR', { maximumFractionDigits: d || 0, minimumFractionDigits: d || 0 }); }
+  function or(v, fb) { return v == null || v === '' ? '<span class="na">' + (fb || 'non fourni') + '</span>' : v; }
+  function arr(a) { return a == null ? [] : (Array.isArray(a) ? a : [a]); }
+  function ico(id, s) { return '<svg width="' + (s || 17) + '" height="' + (s || 17) + '"><use href="#' + id + '"/></svg>'; }
+  function st(v) { return v ? '<span class="st ' + v.s + '">' + esc(v.t) + '</span>' : ''; }
+  function uBar(v) { if (v == null) return '<div class="b6"></div>'; var w = Math.max(v, 1); return '<div class="b6"><i class="u" style="width:' + w + '%;background-size:' + (10000 / w) + '% 100%"></i></div>'; }
+  function pBar(v) { return '<div class="b6"><i class="p" style="width:' + (v || 0) + '%"></i></div>'; }
+  function meter(label, v, kind) { return '<div class="meter"><div class="l"><span>' + label + '</span><span class="num">' + (v == null ? '—' : n(v)) + '</span></div>' + (kind === 'u' ? uBar(v) : pBar(v)) + '</div>'; }
+  function facts(rows) { return '<div class="facts num">' + rows.filter(Boolean).map(function (r) { return '<div class="k">' + r[0] + '</div><div class="v">' + r[1] + '</div>'; }).join('') + '</div>'; }
+  var gid = 0;
+  function gauge(v, kind) {
+    var r = 50, L = 2 * Math.PI * r, A = L * 0.75, id = 'g' + (gid++);
+    var cols = kind === 'u' ? ['var(--ok)', 'var(--warn)', 'var(--bad)'] : ['var(--accent)', 'var(--accent2)'];
+    var stops = cols.map(function (c, i) { return '<stop offset="' + (i / (cols.length - 1)) + '" style="stop-color:' + c + '"/>'; }).join('');
+    return '<svg width="100" height="100" viewBox="0 0 120 120" style="flex:none"><defs><linearGradient id="' + id + '" x1="0" y1="1" x2="1" y2="0">' + stops + '</linearGradient></defs>' +
+      '<g transform="rotate(135 60 60)" fill="none" stroke-width="10" stroke-linecap="round"><circle cx="60" cy="60" r="' + r + '" style="stroke:var(--track)" stroke-dasharray="' + A + ' ' + L + '"/>' +
+      (v == null ? '' : '<circle cx="60" cy="60" r="' + r + '" stroke="url(#' + id + ')" stroke-dasharray="' + (A * v / 100) + ' ' + L + '"/>') + '</g></svg>';
+  }
+  function wearWord(w) { return w == null ? ['na', 'Non mesurée'] : w < 25 ? ['ok', 'Usure faible'] : w < 55 ? ['warn', 'Usure moyenne'] : ['bad', 'Usure forte']; }
+  function perfWord(p) { return p == null ? 'Non mesurée' : p >= 70 ? 'Très puissant' : p >= 45 ? 'Bonne puissance' : p >= 25 ? 'Correcte pour un usage courant' : 'Puissance limitée'; }
+
+  var S = D.scores || {}, V = D.verdicts || {}, M = D.machine || {}, B = D.battery || {}, disks = arr(D.disks);
+  var disk = disks.filter(function (d) { return d.system; })[0] || disks[0] || {};
+  var gpus = arr(D.gpus), gpu = gpus.slice().sort(function (a, b) { return (b.estimate || 0) - (a.estimate || 0); })[0] || {};
+  var H = D.heat || {}, C = D.cpu || {}, RAM = D.memory || {}, IO = D.io || {}, A = D.age || {}, W = D.windows || {};
+  var title = esc(M.brand || '') + ' ' + esc(M.model || '');
+
+  // ---------- vues ----------
+  var order = ['batterie', 'disque', 'chaleur', 'processeur', 'memoire', 'graphique', 'ecran', 'pieces', 'age', 'windows'];
+  var labels = { batterie: 'Batterie', disque: 'Disque', chaleur: 'Chaleur', processeur: 'Processeur', memoire: 'Mémoire', graphique: 'Carte graphique', ecran: 'Écran et ports', pieces: "Pièces d'origine", age: 'Âge', windows: 'Windows', usure: "Score d'usure", performance: 'Score de performance', controles: 'Contrôles réalisés' };
+
+  function header() {
+    return '<div class="bar"><svg width="24" height="24"><use href="#logo"/></svg><span class="t">PC<b>Scope</b><span>TRUST</span></span><span class="sp"></span>' +
+      '<div class="seg"><button data-theme="light">Clair</button><button data-theme="dark">Sombre</button></div></div>';
+  }
+  function crumb(k) {
+    var i = order.indexOf(k), prev = i > 0 ? order[i - 1] : null, next = i >= 0 && i < order.length - 1 ? order[i + 1] : null;
+    return { top: '<div class="crumb"><a href="#">← Résumé</a> · ' + labels[k] + '</div>',
+      bottom: i < 0 ? '' : '<div class="pager">' + (prev ? '<a href="#' + prev + '">← ' + labels[prev] + '</a>' : '<span></span>') + '<span class="na num">' + (i + 1) + ' / ' + order.length + '</span>' + (next ? '<a href="#' + next + '">' + labels[next] + ' →</a>' : '<span></span>') + '</div>' };
+  }
+  function view(k, body) { var c = crumb(k); return '<section class="view" id="v-' + k + '">' + c.top + body + c.bottom + '</section>'; }
+
+  // ---------- Résumé ----------
+  var ww = wearWord(S.wear), vd = D.verdict || { s: 'na', t: '—' };
+  var r = '<section class="view" id="v-resume">';
+  r += '<div class="machine"><h1>' + title + '</h1><span>N° de série ' + esc(M.serial || 'non fourni') + ' · analysé le ' + esc(D.date) + '</span></div>';
+  if (!D.admin) r += '<div class="alert">Analyse sans droits administrateur : état détaillé du disque et vitesse du disque non mesurés.</div>';
+  if (!D.onAC && B.present) r += '<div class="alert">Test fait sur batterie : la performance mesurée est probablement sous-estimée.</div>';
+  r += '<div class="g2">';
+  r += '<a class="card score u" href="#usure">' + gauge(S.wear, 'u') + '<div><div class="lbl">Usure</div><div class="val num">' + (S.wear == null ? '—' : n(S.wear)) + '<small>/ 100</small></div><div class="say ' + ww[0] + '">' + ww[1] + '</div><div class="hint">0 = comme neuf · 100 = à bout</div></div></a>';
+  r += '<a class="card score p" href="#performance">' + gauge(S.perf, 'p') + '<div><div class="lbl">Performance</div><div class="val num">' + (S.perf == null ? '—' : n(S.perf)) + '<small>/ 100</small></div><div class="say" style="color:var(--accent)">' + perfWord(S.perf) + '</div><div class="uses">' +
+    arr(D.uses).map(function (u) { return '<span><i class="' + (u.ok ? 'ok' : 'bad') + '">' + (u.ok ? '✓' : '✕') + '</i>' + esc(u.t) + '</span>'; }).join('') + '</div></div></a>';
+  r += '</div>';
+  var negs = arr(D.negotiate);
+  var vsub = vd.s === 'ok' ? 'Aucun point important à négocier.' : vd.s === 'bad' ? 'Défaut important : à éviter ou à négocier fortement.' : 'Machine utilisable, mais ' + negs.length + ' point' + (negs.length > 1 ? 's font' : ' fait') + ' baisser le prix.';
+  r += '<div class="card verdict ' + vd.s + '"><div class="vhead"><div class="vbadge ' + vd.s + '">' + ico(vd.s === 'ok' ? 'i-ok' : vd.s === 'bad' ? 'i-bad' : 'i-warn', 22) + '</div><div><div class="vt ' + vd.s + '">' + esc(vd.t) + '</div><div class="vs">' + vsub + ' <a href="#controles">Contrôles réalisés : ' + D.checksDone + ' sur ' + D.checksTotal + '</a>.</div></div></div>';
+  if (negs.length) r += '<ol class="neg">' + negs.map(function (x) { return '<li><span><b>' + esc(x.what) + '</b> ' + esc(x.text) + '</span><em>' + esc(x.hint) + '</em></li>'; }).join('') + '</ol>';
+  r += '</div>';
+
+  function compCard(k, icon, name, v, key, sub, meters) {
+    return '<a class="card comp" href="#' + k + '"><div class="hd"><div class="ico">' + ico(icon) + '</div><span class="name">' + name + '</span>' + st(v) + '</div><div class="key num">' + key + '</div><div class="sub">' + sub + '</div>' + meters + '</a>';
+  }
+  r += '<div class="g3">';
+  r += compCard('batterie', 'i-bat', 'Batterie', V.battery, B.present ? '<span class="' + V.battery.s + '">' + n(B.health) + ' %</span><small>de capacité</small>' : '—',
+    B.present ? n(B.design) + ' → ' + n(B.full) + ' mWh · ' + (B.cycles ? B.cycles + ' cycles' : 'cycles non fournis') : 'Aucune batterie détectée', B.present ? meter('Usure', S.wearParts.battery, 'u') : '');
+  r += compCard('disque', 'i-disk', 'Disque', V.disk, disk.wear != null ? '<span class="' + V.disk.s + '">' + n(100 - disk.wear) + ' %</span><small>de vie</small>' : n(disk.sizeGB) + '<small>Go</small>',
+    [disk.health === 'Healthy' ? 'SMART bon' : disk.health ? 'SMART : ' + esc(disk.health) : null, disk.writtenTB != null ? n(disk.writtenTB, 1) + ' To écrits' : null, disk.hours ? n(disk.hours) + ' h' : null, disk.temp ? disk.temp + ' °C' : null].filter(Boolean).join(' · ') || esc(disk.name),
+    meter('Usure', S.wearParts.disk, 'u') + meter('Performance', S.perfParts.disk, 'p'));
+  r += compCard('chaleur', 'i-temp', 'Chaleur', V.heat, H.max != null && !H.sensorStatic ? '<span class="' + V.heat.s + '">' + n(H.max) + ' °C</span><small>en charge</small>' : (H.throttle ? '<span class="bad">Ralentit</span>' : '<span class="na">—</span>'),
+    (H.idle != null && !H.sensorStatic ? n(H.idle) + ' °C au repos · ' : '') + (H.throttle ? 'ralentit ' + (H.throttleAfter ? 'après ' + H.throttleAfter + ' s' : '') + ' de test' : H.sustainedPct != null ? 'pas de ralentissement' : 'capteur non disponible'),
+    meter('Usure', S.wearParts.heat, 'u'));
+  r += compCard('processeur', 'i-cpu', 'Processeur', V.cpu, esc((C.name || '').replace(/\(R\)|\(TM\)|CPU|Processor|\d+th Gen|Intel |AMD /gi, '').replace(/@.*/, '').replace(/\s+/g, ' ').trim()),
+    C.cores + ' cœurs · ' + C.threads + ' threads · base ' + n(C.baseMHz / 1000, 1) + ' GHz', meter('Performance', S.perfParts.cpu, 'p'));
+  r += compCard('memoire', 'i-ram', 'Mémoire', V.memory, n(RAM.totalGB) + ' Go<small>' + esc(RAM.type || '') + '</small>',
+    (RAM.speed ? RAM.speed + ' MHz · ' : '') + RAM.used + ' barrette' + (RAM.used > 1 ? 's' : '') + ' · ' + (RAM.free > 0 ? RAM.free + ' emplacement' + (RAM.free > 1 ? 's' : '') + ' libre' + (RAM.free > 1 ? 's' : '') : 'aucun emplacement libre'), meter('Performance', S.perfParts.memory, 'p'));
+  r += compCard('graphique', 'i-gpu', 'Graphique', V.gpu, esc((gpu.name || '—').replace(/\(R\)|\(TM\)|NVIDIA |GeForce |Intel |AMD |Laptop GPU/gi, '').trim()),
+    (gpu.dedicated ? 'Carte dédiée' + (gpu.vramGB ? ' · ' + n(gpu.vramGB) + ' Go' : '') : 'Intégrée au processeur') + (D.display && D.display.resX ? ' · ' + D.display.resX + ' × ' + D.display.resY : ''), meter('Performance (estimée)', S.perfParts.gpu, 'p'));
+  r += '</div>';
+  var wifiOk = arr(IO.wifi).length > 0, camOk = arr(IO.webcam).length > 0;
+  r += '<div class="g4 mini">';
+  r += '<a class="card" href="#ecran"><div class="n">Écran et ports</div><div class="v">' + (wifiOk ? 'Wi-Fi' : 'Sans Wi-Fi') + (camOk ? ', webcam' : '') + '</div><div class="s ' + V.io.s + '"><span class="dot"></span>' + esc(V.io.t) + '</div></a>';
+  r += '<a class="card" href="#pieces"><div class="n">Pièces d\'origine</div><div class="v">À comparer</div><div class="s na"><span class="dot"></span>' + (M.supportUrl ? 'Site ' + esc(M.brand) : 'N° de série') + '</div></a>';
+  r += '<a class="card" href="#age"><div class="n">Âge</div><div class="v">' + (A.years != null ? 'Environ ' + n(A.years, 0) + ' an' + (A.years >= 1.5 ? 's' : '') : 'Inconnu') + '</div><div class="s ' + V.age.s + '"><span class="dot"></span>' + esc(V.age.t) + '</div></a>';
+  r += '<a class="card" href="#windows"><div class="n">Windows</div><div class="v">' + esc((W.edition || '').replace('Microsoft ', '')) + '</div><div class="s ' + V.windows.s + '"><span class="dot"></span>' + esc(V.windows.t) + '</div></a>';
+  r += '</div>';
+  r += '<div class="foot"><a class="btn" href="#controles">Contrôles réalisés</a><button class="btn fill" id="pdf">Exporter en PDF</button></div>';
+  r += '<p class="privacy">Rapport créé sur cette machine, hors ligne. Aucune donnée n\'a été envoyée. PCScope TRUST v' + esc(D.version) + '.</p>';
+  r += '</section>';
+
+  // ---------- Détails ----------
+  var v = '';
+  // Usure
+  var wp = S.wearParts || {};
+  v += view('usure', '<div class="hero"><div class="big num ' + ww[0] + '">' + (S.wear == null ? '—' : n(S.wear)) + '<small>/ 100</small></div><div class="cap">' + ww[1] + ' — 0 = comme neuf, 100 = à bout</div></div>' +
+    '<div class="card"><div class="rows num">' + [['Batterie', wp.battery, 35], ['Disque', wp.disk, 35], ['Chaleur', wp.heat, 15], ['Âge', wp.age, 15]].map(function (x) {
+      return '<div class="r"><span>' + x[0] + '</span>' + uBar(x[1]) + '<span class="w">' + x[2] + ' %</span><b>' + (x[1] == null ? '<span class="na">—</span>' : n(x[1])) + '</b></div>'; }).join('') +
+    '</div><div class="note">Moyenne pondérée (poids en gris). Un élément non mesuré est retiré du calcul et son poids réparti sur les autres : il n\'est jamais compté comme bon.</div></div>');
+  // Performance
+  var pp = S.perfParts || {};
+  v += view('performance', '<div class="hero"><div class="big num" style="color:var(--accent)">' + (S.perf == null ? '—' : n(S.perf)) + '<small>/ 100</small></div><div class="cap">' + perfWord(S.perf) + ' — 100 = PC portable neuf haut de gamme</div></div>' +
+    '<div class="card"><div class="rows num">' + [['Processeur', pp.cpu, 40], ['Mémoire', pp.memory, 20], ['Disque', pp.disk, 25], ['Graphique', pp.gpu, 15]].map(function (x) {
+      return '<div class="r"><span>' + x[0] + '</span>' + pBar(x[1]) + '<span class="w">' + x[2] + ' %</span><b>' + (x[1] == null ? '<span class="na">—</span>' : n(x[1])) + '</b></div>'; }).join('') +
+    '</div><div class="note">Processeur, mémoire et disque sont mesurés sur place. La carte graphique est estimée d\'après son modèle. ' + (D.onAC ? 'Test fait sur secteur.' : '<span class="warn">Test fait sur batterie : score sous-estimé.</span>') + '</div></div>');
+  // Contrôles
+  v += view('controles', '<div class="card"><ul class="chk">' + arr(D.checks).map(function (c) { return '<li><span>' + esc(c.name) + '</span><span class="' + (c.done ? 'ok' : 'na') + '">' + (c.done ? 'mesuré' : 'non disponible') + '</span></li>'; }).join('') + '</ul>' +
+    '<div class="note">Non testé par cet outil : erreurs de la mémoire (nécessite un redémarrage sur Memtest86+), état de l\'écran (pixels morts), clavier, haut-parleurs et chaque port physique. Vérifiez-les à la main.</div></div>');
+  // Batterie
+  v += view('batterie', B.present ? '<div class="hero"><div class="big num ' + V.battery.s + '">' + n(B.health) + ' %</div><div class="cap">de la capacité d\'origine — <span class="' + V.battery.s + '">' + esc(V.battery.t.toLowerCase()) + '</span></div></div>' +
+    '<div class="card">' + facts([['Capacité d\'origine', n(B.design) + ' mWh'], ['Capacité actuelle', n(B.full) + ' mWh'], ['Cycles de charge', or(B.cycles)], ['Fabrication', or(B.made)], ['Fabricant', or(esc(B.maker))], ['Modèle', or(esc(B.name))], ['Charge actuelle', n(B.charge) + ' %']]) +
+    '<div class="note">' + (B.health >= 80 ? 'Batterie en bon état.' : B.health >= 60 ? 'Autonomie réduite d\'environ ' + n(100 - B.health) + ' %. Une batterie neuve sera à prévoir : à déduire du prix.' : 'Batterie très usée : autonomie faible, remplacement à prévoir rapidement.') + ' Source : powercfg /batteryreport.</div></div>'
+    : '<div class="card">Aucune batterie détectée. Si c\'est un portable, la batterie est absente ou débranchée.</div>');
+  // Disque
+  v += view('disque', disks.map(function (d) {
+    return '<div class="card" style="margin-bottom:14px"><h3>' + esc(d.name) + (d.system ? ' <span class="na">· disque système</span>' : '') + '</h3>' + facts([
+      ['Capacité', n(d.sizeGB) + ' Go'], ['Type', esc(d.bus) + (d.media && d.media !== 'Unspecified' ? ' · ' + esc(d.media) : '')], ['État SMART', d.health === 'Healthy' ? '<span class="ok">Bon</span>' : or(esc(d.health))],
+      ['Durée de vie consommée', d.wear != null ? n(d.wear) + ' %' : or(null)], ['Données écrites', d.writtenTB != null ? n(d.writtenTB, 1) + ' To' : or(null)], ['Heures d\'utilisation', d.hours ? n(d.hours) + ' h' : or(null)],
+      ['Allumages', d.cycles ? n(d.cycles) : or(null)], ['Arrêts brutaux', d.unsafe != null ? n(d.unsafe) : null], ['Erreurs', d.mediaErrors != null ? (d.mediaErrors > 0 ? '<span class="bad">' + n(d.mediaErrors) + '</span>' : '0') : null],
+      ['Température', d.temp ? d.temp + ' °C' : or(null)], d.readMB ? ['Lecture', n(d.readMB) + ' Mo/s'] : null]) + '</div>';
+  }).join('') + '<div class="card"><div class="note" style="margin-top:0">100 % de durée de vie consommée = l\'endurance prévue par le fabricant est atteinte, pas forcément une panne. Des erreurs ou un état SMART autre que « bon » sont en revanche un vrai signal d\'alerte.</div></div>');
+  // Chaleur
+  var samples = arr(H.samples).filter(function (s) { return s.perf != null && s.t < (H.seconds || 99) - 1; });
+  var spark = '';
+  if (samples.length > 2) {
+    var maxP = Math.max.apply(null, samples.map(function (s) { return s.perf; }).concat([120]));
+    var pts = samples.map(function (s, i) { return (i / (samples.length - 1) * 600).toFixed(1) + ',' + (70 - s.perf / maxP * 64).toFixed(1); }).join(' ');
+    var base = (70 - 100 / maxP * 64).toFixed(1);
+    spark = '<h3 style="margin-top:14px">Fréquence pendant le test</h3><svg class="spark" viewBox="0 0 600 72" preserveAspectRatio="none"><line x1="0" x2="600" y1="' + base + '" y2="' + base + '" stroke="var(--ink3)" stroke-dasharray="4 4" stroke-width="1"/><polyline points="' + pts + '" fill="none" stroke="var(--accent)" stroke-width="2"/></svg><div class="note" style="margin-top:4px">Pointillés = fréquence de base. Sous la ligne de façon durable = le processeur ralentit à cause de la chaleur.</div>';
+  }
+  v += view('chaleur', '<div class="card"><div class="temps num"><div><small>Au repos</small><b>' + (H.idle != null && !H.sensorStatic ? n(H.idle) + ' °C' : '—') + '</b></div><div><small>En charge</small><b class="' + V.heat.s + '">' + (H.max != null && !H.sensorStatic ? n(H.max) + ' °C' : '—') + '</b></div><div><small>Régime tenu</small><b class="' + (H.throttle ? 'bad' : '') + '">' + (H.sustainedPct != null ? n(H.sustainedPct) + ' %' : '—') + '</b></div></div>' +
+    '<div class="note" style="margin-top:0">' + (H.throttle ? 'Le processeur descend sous sa fréquence de base pendant le test : refroidissement insuffisant (ventilateur encrassé ou pâte thermique sèche). Réparation simple, à déduire du prix.' : H.sustainedPct != null ? 'Le processeur tient sa fréquence pendant ' + H.seconds + ' s de test : refroidissement correct. Une baisse après les premières secondes est normale (limite de consommation).' : 'Mesure impossible sur cette machine.') +
+    ' La température vient de la sonde générale de Windows (carte mère) : elle est plus basse que celle du processeur lui-même. Le signal le plus fiable est le ralentissement.' + (H.sensorStatic ? ' La sonde de température de ce PC renvoie une valeur fixe : elle n\'est pas utilisée.' : '') + '</div>' + spark + '</div>');
+  // Processeur
+  v += view('processeur', '<div class="card">' + facts([['Modèle', esc(C.name)], ['Cœurs / threads', C.cores + ' / ' + C.threads], ['Fréquence de base', n(C.baseMHz / 1000, 2) + ' GHz'], ['Résultat du test', n(C.score) + ' M op/s'], ['Score', S.perfParts.cpu != null ? n(S.perfParts.cpu) + ' / 100' : null]]) +
+    '<div class="note">Vérifiez que le modèle correspond à l\'annonce du vendeur.</div></div>');
+  // Mémoire
+  v += view('memoire', '<div class="card" style="margin-bottom:14px">' + facts([['Quantité', n(RAM.totalGB) + ' Go'], ['Type', or(esc(RAM.type))], ['Fréquence', RAM.speed ? RAM.speed + ' MHz' : or(null)], ['Emplacements', RAM.slots ? RAM.used + ' utilisé' + (RAM.used > 1 ? 's' : '') + ' sur ' + RAM.slots : or(null)], ['Débit mesuré', n(RAM.bandwidth, 1) + ' Go/s']]) + '</div>' +
+    arr(RAM.modules).map(function (m) { return '<div class="card" style="margin-bottom:14px"><h3>' + esc(m.slot || 'Barrette') + '</h3>' + facts([['Taille', n(m.sizeGB) + ' Go'], ['Fabricant', or(esc(m.maker))], ['Référence', m.part ? '<span class="mono">' + esc(m.part) + '</span>' : or(null)], ['N° de série', m.serial ? '<span class="mono">' + esc(m.serial) + '</span>' : or(null)]]) + '</div>'; }).join('') +
+    '<div class="card"><div class="note" style="margin-top:0">' + (RAM.used === 1 && RAM.slots > 1 ? 'Une seule barrette : la mémoire tourne en simple canal, un peu plus lente. Ajouter une barrette identique améliore les performances.' : 'Les erreurs de mémoire ne sont pas testées ici (il faut redémarrer sur Memtest86+, au moins 30 min).') + '</div></div>');
+  // Graphique
+  v += view('graphique', gpus.map(function (g) { return '<div class="card" style="margin-bottom:14px"><h3>' + esc(g.name) + '</h3>' + facts([['Type', g.dedicated ? 'Carte dédiée' : 'Intégrée'], ['Mémoire vidéo', g.vramGB ? n(g.vramGB, 1) + ' Go' : or(null)], ['Pilote', or(esc(g.driver))], ['Performance estimée', g.estimate + ' / 100']]) + '</div>'; }).join('') +
+    '<div class="card"><div class="note" style="margin-top:0">Estimation d\'après le modèle, pas un test. Vérifiez que la carte annoncée par le vendeur apparaît bien ici.</div></div>');
+  // Écran et ports
+  var scr = arr(D.screens);
+  v += view('ecran', '<div class="card" style="margin-bottom:14px"><h3>Écran</h3>' + facts([['Résolution', D.display && D.display.resX ? D.display.resX + ' × ' + D.display.resY : or(null)], ['Fréquence', D.display && D.display.hz ? D.display.hz + ' Hz' : or(null)]].concat(scr.map(function (s, i) { return ['Écran ' + (i + 1), [esc(s.name || s.code), s.inches ? n(s.inches, 1) + ' pouces' : null, s.year ? 'fabriqué en ' + s.year : null].filter(Boolean).join(' · ') || or(null)]; }))) + '</div>' +
+    '<div class="card" style="margin-bottom:14px"><h3>Réseau et équipements</h3>' + facts([['Wi-Fi', arr(IO.wifi).length ? esc(arr(IO.wifi)[0].name) : '<span class="warn">non détecté</span>'], ['Ethernet', arr(IO.ethernet).length ? esc(arr(IO.ethernet)[0]) : 'non'], ['Bluetooth', IO.bluetooth ? 'oui' : 'non détecté'], ['Webcam', arr(IO.webcam).length ? esc(arr(IO.webcam)[0]) : '<span class="warn">non détectée</span>'], ['Lecteur d\'empreinte', IO.fingerprint ? 'oui' : 'non'], ['Lecteur de carte SD', IO.cardReader ? 'oui' : 'non'], ['Thunderbolt / USB4', IO.thunderbolt ? 'oui' : 'non'], ['Contrôleurs USB', IO.usbControllers || or(null)]]) + '</div>' +
+    '<div class="card"><div class="note" style="margin-top:0">Le port USB de la clé fonctionne. Testez les autres ports en y branchant la clé, et vérifiez l\'écran sur une image blanche puis noire (pixels morts, taches).</div></div>');
+  // Pièces
+  var partRows = [['Machine', '<span class="mono">' + esc(M.serial || '—') + '</span>'], M.sku ? ['Référence usine (SKU)', '<span class="mono">' + esc(M.sku) + '</span>'] : null, ['Carte mère', '<span class="mono">' + esc([M.board && M.board.product, M.board && M.board.serial].filter(Boolean).join(' · ') || '—') + '</span>']];
+  disks.forEach(function (d) { partRows.push(['Disque', '<span class="mono">' + esc(d.name) + (d.serial ? ' · ' + esc(d.serial) : '') + '</span>']); });
+  arr(RAM.modules).forEach(function (m) { partRows.push(['Mémoire ' + esc(m.slot || ''), '<span class="mono">' + esc(m.part || '—') + (m.serial ? ' · ' + esc(m.serial) : '') + '</span>']); });
+  if (B.present) partRows.push(['Batterie', '<span class="mono">' + esc([B.maker, B.name, B.serial].filter(Boolean).join(' · ')) + '</span>']);
+  scr.forEach(function (s) { partRows.push(['Écran', '<span class="mono">' + esc([s.maker, s.code, s.serial].filter(Boolean).join(' · ')) + '</span>']); });
+  v += view('pieces', '<div class="hero"><div class="big mono" style="font-size:38px;letter-spacing:0">' + esc(M.serial || 'Non fourni') + '</div><div class="cap">N° de série / service tag de la machine</div></div><div class="card">' + facts(partRows) +
+    '<div class="note">Comparez ces pièces à la configuration d\'usine sur le site officiel du fabricant. Le lien ne s\'ouvre que si vous cliquez (connexion Internet nécessaire).</div>' +
+    '<div class="foot" style="justify-content:flex-start"><button class="btn" id="copy">Copier le n° de série</button>' + (M.supportUrl ? '<a class="btn fill" href="' + esc(M.supportUrl) + '" target="_blank" rel="noopener noreferrer">Ouvrir le site ' + esc(M.brand) + ' ↗</a>' : '') + '</div></div>');
+  // Âge
+  v += view('age', '<div class="card">' + facts([['Âge estimé', A.years != null ? 'environ ' + n(A.years, 1) + ' ans' : or(null)], ['BIOS', or(A.biosDate) + (A.biosVersion ? ' <span class="na">· version ' + esc(A.biosVersion) + '</span>' : '')], ['Batterie fabriquée', or(A.batteryDate)], ['Windows installé le', or(A.installDate)]]) +
+    '<div class="note">' + (A.diskOlderThanMachine ? '<span class="warn">Le disque a plus d\'heures d\'utilisation que l\'âge de la machine : il vient probablement d\'un autre PC.</span> ' : '') +
+    (A.installDays != null && A.installDays < 30 ? 'Windows a été réinstallé il y a moins d\'un mois : normal chez un revendeur, mais l\'historique est effacé. ' : '') + 'La date du BIOS est celle de sa dernière mise à jour : la machine peut être plus ancienne.</div></div>');
+  // Windows
+  v += view('windows', '<div class="card">' + facts([['Édition', esc(W.edition)], ['Version', esc(W.version) + ' (build ' + esc(W.build) + ')'], ['Activation', W.activated ? '<span class="ok">activé</span>' : '<span class="bad">non activé</span>'], ['Type de licence', or(esc(W.channel))], ['Licence d\'origine (BIOS)', or(esc(W.biosKey), 'aucune')]]) +
+    '<div class="note">' + (W.kms ? '<span class="warn">Activation par serveur KMS sur un PC personnel : c\'est souvent un activateur pirate. Demandez une vraie licence.</span> ' : '') + (!W.activated ? 'Sans activation, certaines options sont bloquées et un message s\'affiche. Demandez une licence ou une baisse de prix.' : '') + '</div></div>');
+
+  app.innerHTML = header() + r + v;
+
+  // ---------- comportements ----------
+  function show(k) { if (!k || !document.getElementById('v-' + k)) k = 'resume'; [].forEach.call(document.querySelectorAll('.view'), function (e) { e.classList.toggle('on', e.id === 'v-' + k); }); window.scrollTo(0, 0); }
+  function route() { show((location.hash || '#').slice(1)); }
+  // Navigation interne sans dépendre de l'URL (fonctionne aussi hors fichier local).
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if (!a) return;
+    e.preventDefault();
+    var k = a.getAttribute('href').slice(1);
+    try { history.pushState(null, '', '#' + k); } catch (err) {}
+    show(k);
+  });
+  window.addEventListener('popstate', route); window.addEventListener('hashchange', route); route();
+  function theme(t) { document.body.className = t; [].forEach.call(document.querySelectorAll('[data-theme]'), function (b) { b.classList.toggle('on', b.getAttribute('data-theme') === t); }); try { localStorage.setItem('pcs-theme', t); } catch (e) {} }
+  var saved = null; try { saved = localStorage.getItem('pcs-theme'); } catch (e) {}
+  theme(saved || 'dark');
+  [].forEach.call(document.querySelectorAll('[data-theme]'), function (b) { b.onclick = function () { theme(b.getAttribute('data-theme')); }; });
+  document.getElementById('pdf').onclick = function () { var t = document.body.className; theme('light'); setTimeout(function () { window.print(); theme(t); }, 50); };
+  var cp = document.getElementById('copy'); if (cp) cp.onclick = function () { var s = M.serial || ''; if (navigator.clipboard) navigator.clipboard.writeText(s); cp.textContent = 'Copié : ' + s; };
+  document.title = 'PCScope TRUST — ' + (M.brand || '') + ' ' + (M.model || '');
+})();
+</script>
+</body>
+</html>
