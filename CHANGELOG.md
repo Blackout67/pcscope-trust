@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.1.3 — 28/11/2026
+- Correction : une date absente (batterie, BIOS, installation) s'affichait comme un objet vide dans le rapport.
+- En préparation (non distribuée) : version `.exe` en C# dans `src/`, compilée par `build.ps1` avec le compilateur intégré à Windows. Elle doit être signée pour ne pas être bloquée par le Contrôle intelligent des applications de Windows 11.
+
 ## 0.1.2 — 28/11/2026
 - Bouton « Copier le résumé du test » : résultats à envoyer par message, sans numéro de série.
 - Guide des testeurs réécrit ; zip de test (`outils/creer-zip.ps1`).

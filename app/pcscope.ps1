@@ -5,7 +5,7 @@ param([switch]$NoElevate, [switch]$Auto, [int]$CpuSeconds = 30)
 $ErrorActionPreference = 'SilentlyContinue'
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 $Root = Split-Path $PSScriptRoot -Parent
-$Version = '0.1.2'
+$Version = '0.1.3'
 
 # ---------- Droits administrateur (SMART, NVMe, test disque) ----------
 $IsAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
@@ -247,9 +247,9 @@ $ageYears = if ($oldest) { Num (((Get-Date) - $oldest).TotalDays / 365.25) 1 } e
 $diskOlder = $false
 if ($main -and $main.hours -and $ageYears) { $diskOlder = ($main.hours -gt ($ageYears + 0.5) * 8766) }
 $R.age = [ordered]@{
-    biosDate = $(if ($biosDate) { $biosDate.ToString('dd/MM/yyyy') }); biosVersion = Clean $bios.SMBIOSBIOSVersion
-    installDate = $(if ($installDate) { $installDate.ToString('dd/MM/yyyy') }); installDays = $(if ($installDate) { [int]((Get-Date) - $installDate).TotalDays })
-    batteryDate = $(if ($batDate) { $batDate.ToString('dd/MM/yyyy') }); years = $ageYears; diskOlderThanMachine = $diskOlder
+    biosDate = $(if ($biosDate) { $biosDate.ToString('dd/MM/yyyy') } else { $null }); biosVersion = Clean $bios.SMBIOSBIOSVersion
+    installDate = $(if ($installDate) { $installDate.ToString('dd/MM/yyyy') } else { $null }); installDays = $(if ($installDate) { [int]((Get-Date) - $installDate).TotalDays } else { $null })
+    batteryDate = $(if ($batDate) { $batDate.ToString('dd/MM/yyyy') } else { $null }); years = $ageYears; diskOlderThanMachine = $diskOlder
 }
 Say ("BIOS {0} · Windows installé le {1} · âge estimé {2} an(s)" -f $R.age.biosDate, $R.age.installDate, $ageYears) White
 

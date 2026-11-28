@@ -64,5 +64,5 @@ Windows 10 et 11, 64 bits. PowerShell 5.1 (inclus dans Windows).
 ## Feuille de route
 
 - v0.x : version PowerShell, tests sur de nombreux PC, calibrage des scores.
-- v1.0 : application `.exe` unique en C# (sans installation).
+- v1.0 : application `.exe` unique en C# (sans installation), code dans `src/`. Elle doit être signée par une autorité reconnue : sans signature, le Contrôle intelligent des applications de Windows 11 la bloque.
 - Site web de téléchargement.
