@@ -5,7 +5,7 @@ param([switch]$NoElevate, [switch]$Auto, [int]$CpuSeconds = 30)
 $ErrorActionPreference = 'SilentlyContinue'
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 $Root = Split-Path $PSScriptRoot -Parent
-$Version = '0.1.0'
+$Version = '0.1.1'
 
 # ---------- Droits administrateur (SMART, NVMe, test disque) ----------
 $IsAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
@@ -185,6 +185,7 @@ function GpuEstimate($n, $vramGB) {
         @('Radeon.*8060S', 70), @('Radeon.*8050S', 60), @('Radeon.*89\dM', 42), @('Radeon.*88\dM', 38), @('Radeon.*7[86]\dM', 32), @('Radeon.*680M', 26), @('Radeon.*660M', 20),
         @('Arc.*B\d{3}', 45), @('Arc.*A\d{3}M', 38), @('Arc.*1[34]0V', 34), @('Arc', 28), @('Iris\s*Xe', 16), @('Iris', 10), @('UHD|HD Graphics', 7), @('Radeon|Vega', 12)
     )
+    $n = ($n -replace '\((R|TM)\)', '' -replace '\s+', ' ')
     foreach ($r in $t) { if ($n -match $r[0]) { return $r[1] } }
     if ($vramGB -ge 6) { return 50 } elseif ($vramGB -ge 4) { return 40 } else { return 10 }
 }
@@ -301,13 +302,13 @@ $firstHot = @($samples | Where-Object { $_.perf -and $_.perf -lt 85 } | Select-O
 $sensorStatic = ($temps.Count -gt 3 -and (($temps | Measure-Object -Maximum).Maximum - ($temps | Measure-Object -Minimum).Minimum) -lt 1)
 $R.cpu.score = $cpuScore; $R.cpu.perSecond = $perSec
 $R.heat = [ordered]@{ idle = $idle; max = $maxT; sustainedPct = $sustained; throttle = $throttle
-    throttleAfter = $(if ($firstHot) { $firstHot.t }); sensorStatic = $sensorStatic; samples = $samples; seconds = $CpuSeconds }
+    throttleAfter = $(if ($firstHot.Count) { $firstHot[0].t } else { $null }); sensorStatic = $sensorStatic; samples = $samples; seconds = $CpuSeconds }
 Say ("{0} M op/s · repos {1} °C · max {2} °C · régime tenu {3} % de la fréquence de base" -f $cpuScore, $idle, $maxT, $sustained) White
 
 # ========== 9. Scores et verdict ==========
 Step 9 'Calcul des scores'
 # Références « 100 » = PC portable neuf haut de gamme 2026 (provisoires, à affiner sur de vrais PC).
-$REF = @{ cpu = 6000; mem = 40; disk = 6500 }
+$REF = @{ cpu = 10000; mem = 40; disk = 6500 }
 
 function WeightedAvg($parts) {
     $sum = 0.0; $w = 0.0

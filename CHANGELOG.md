@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.1.1 — 28/11/2026
+- Carte graphique : reconnaissance des noms contenant (R) ou (TM) (ex. Intel Iris Xe).
+- Référence « 100 » du processeur relevée (PC portable haut de gamme 2026).
+- Correction d'une valeur vide dans les données de chauffe.
+
 ## 0.1.0 — 28/11/2026
 - Première version PowerShell : batterie, disque (SMART, NVMe), chaleur, processeur, mémoire, graphique, écran, ports, pièces d'origine, âge, Windows.
 - Score d'usure et score de performance, verdict et points à négocier.
