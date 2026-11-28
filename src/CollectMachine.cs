@@ -1,5 +1,5 @@
 ﻿// PCScope TRUST — étapes 1, 2 et 3 : machine, batterie, disques.
-// Portage fidèle de app/pcscope.ps1 (mêmes clés JSON, même sens, mêmes arrondis).
+// Portage fidèle de app/pcscope.ps1 (version 0.1, dans l'historique git) (mêmes clés JSON, même sens, mêmes arrondis).
 using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
@@ -36,6 +36,19 @@ namespace PCScope
             if (model != null && brand != null)
                 model = Regex.Replace(model, "^" + Regex.Escape(brand) + @"\s+", "", RegexOptions.IgnoreCase);
 
+            // Type de boîtier (SMBIOS) : portable, PC fixe, ou inconnu.
+            bool? portable = null;
+            Array chassis = U.P(U.First(U.Wmi("SELECT ChassisTypes FROM Win32_SystemEnclosure")), "ChassisTypes") as Array;
+            if (chassis != null)
+                foreach (object o in chassis)
+                {
+                    int? t = U.Int(o);
+                    if (t == null) continue;
+                    if (Array.IndexOf(new int[] { 8, 9, 10, 11, 14, 30, 31, 32 }, t.Value) >= 0) { portable = true; break; }
+                    if (Array.IndexOf(new int[] { 3, 4, 5, 6, 7, 13, 15, 16, 24, 34, 35, 36 }, t.Value) >= 0) portable = false;
+                }
+            c.Portable = portable;
+
             c.R["machine"] = U.O(
                 "brand", brand,
                 "maker", maker,
@@ -43,6 +56,7 @@ namespace PCScope
                 "family", U.Clean(U.P(cs, "SystemFamily")),
                 "serial", serial,
                 "sku", U.Clean(U.P(cs, "SystemSKUNumber")),
+                "portable", portable,
                 "supportUrl", supportUrl,
                 "board", U.O(
                     "maker", U.Clean(U.P(board, "Manufacturer")),
@@ -71,8 +85,9 @@ namespace PCScope
             switch (brand)
             {
                 case "Dell":
+                    // Seul lien qui contient le n° de série (transmis à Dell, et seulement si l'utilisateur clique).
                     return serial != null
-                        ? "https://www.dell.com/support/home/fr-fr/product-support/servicetag/" + serial + "/overview"
+                        ? "https://www.dell.com/support/home/fr-fr/product-support/servicetag/" + Uri.EscapeDataString(serial) + "/overview"
                         : "https://www.dell.com/support/home/fr-fr";
                 case "HP": return "https://support.hp.com/fr-fr/check-warranty";
                 case "Lenovo": return "https://pcsupport.lenovo.com/fr/fr/warrantylookup";
@@ -103,38 +118,65 @@ namespace PCScope
                         XmlDocument doc = new XmlDocument();
                         doc.XmlResolver = null;
                         doc.Load(xmlPath);
-                        XmlNode b = doc.SelectSingleNode("/*[local-name()='BatteryReport']/*[local-name()='Batteries']/*[local-name()='Battery']");
-                        if (b == null) b = doc.SelectSingleNode("//*[local-name()='Batteries']/*[local-name()='Battery']");
-                        double design = XDbl(b, "DesignCapacity");
-                        if (b != null && design > 0)
+                        // Toutes les batteries (beaucoup de ThinkPad en ont deux : interne + amovible).
+                        // Santé globale = capacité actuelle totale / capacité d'origine totale ; chaque batterie est listée.
+                        XmlNodeList nodes = doc.SelectNodes("//*[local-name()='Batteries']/*[local-name()='Battery']");
+                        List<object> list = new List<object>();
+                        double design = 0, full = 0;
+                        int? cycles = null;
+                        string made = null;
+                        DateTime? oldest = null;
+                        XmlNode first = null;
+                        if (nodes != null)
+                            foreach (XmlNode b in nodes)
+                            {
+                                double d1 = XDbl(b, "DesignCapacity");
+                                if (d1 <= 0) continue;
+                                double f1 = XDbl(b, "FullChargeCapacity");
+                                int? cc = SafeInt(U.Dbl(XStr(b, "CycleCount")));
+                                int? cy1 = cc != null && cc.Value > 0 ? cc : null;
+                                string m1 = U.Clean(XStr(b, "ManufactureDate"));
+                                DateTime? md = ParseDate(m1);
+                                if (first == null) { first = b; made = m1; }
+                                if (md != null && (oldest == null || md.Value < oldest.Value)) { oldest = md; made = m1; }
+                                if (cy1 != null && (cycles == null || cy1.Value > cycles.Value)) cycles = cy1;
+                                design += d1; full += f1;
+                                list.Add(U.O(
+                                    "design", d1,
+                                    "full", f1,
+                                    "health", U.Num(Math.Min(100, f1 / d1 * 100)).Value,
+                                    "cycles", cy1,
+                                    "made", m1,
+                                    "maker", U.Clean(XStr(b, "Manufacturer")),
+                                    "serial", U.Clean(XStr(b, "SerialNumber")),
+                                    "name", U.Clean(XStr(b, "Id"))));
+                            }
+                        if (first != null && design > 0)
                         {
-                            double full = XDbl(b, "FullChargeCapacity");
                             double health = U.Num(Math.Min(100, full / design * 100)).Value;
                             double wear = U.Num(100 - health).Value;
-                            int? cycles = null;
-                            int? cc = SafeInt(U.Dbl(XStr(b, "CycleCount")));
-                            if (cc != null && cc.Value > 0) cycles = cc;
-                            string made = U.Clean(XStr(b, "ManufactureDate"));
                             double charge = Math.Round((double)SystemInformation.PowerStatus.BatteryLifePercent * 100, 0, MidpointRounding.AwayFromZero);
 
                             bat = U.O(
                                 "present", true,
+                                "count", list.Count,
                                 "design", design,
                                 "full", full,
                                 "health", health,
                                 "wear", wear,
                                 "cycles", cycles,
                                 "made", made,
-                                "maker", U.Clean(XStr(b, "Manufacturer")),
-                                "serial", U.Clean(XStr(b, "SerialNumber")),
-                                "name", U.Clean(XStr(b, "Id")),
-                                "chemistry", U.Clean(XStr(b, "Chemistry")),
-                                "charge", charge);
+                                "maker", U.Clean(XStr(first, "Manufacturer")),
+                                "serial", U.Clean(XStr(first, "SerialNumber")),
+                                "name", U.Clean(XStr(first, "Id")),
+                                "chemistry", U.Clean(XStr(first, "Chemistry")),
+                                "charge", charge,
+                                "batteries", list);
 
                             c.BatPresent = true;
                             c.BatDesign = design; c.BatFull = full; c.BatHealth = health; c.BatWear = wear;
                             c.BatCycles = cycles;
-                            c.BatMade = ParseDate(made);
+                            c.BatMade = oldest;
                         }
                     }
                     catch { }
@@ -231,13 +273,14 @@ namespace PCScope
                 ManagementBaseObject rel = FindCounter(pd, deviceId, ref allCounters);
 
                 NvmeHealth nv = null;
-                if (bus == "NVMe" && c.Admin && num != null) { try { nv = Nvme.Read(num.Value); } catch { nv = null; } }
+                // Le journal SMART NVMe se lit aussi sans droits administrateur (voir Nvme.Read).
+                if (bus == "NVMe" && num != null) { try { nv = Nvme.Read(num.Value); } catch { nv = null; } }
 
                 OrderedDictionary d = U.O(
                     "number", num,
                     "system", num != null && sysDisk != null && num.Value == sysDisk.Value,
                     "name", U.Clean(U.P(pd, "FriendlyName")),
-                    "serial", U.Clean(U.P(pd, "SerialNumber")),
+                    "serial", DiskSerial(U.P(pd, "SerialNumber")),
                     "bus", bus,
                     "media", media,
                     "sizeGB", size != null ? U.Num(size.Value / 1e9) : null,
@@ -307,6 +350,15 @@ namespace PCScope
                 }
                 c.Progress(100);
             }
+            // Sans droits administrateur (winsat refusé) : lecture non mise en cache de gros fichiers
+            // de Windows déjà présents sur le disque système. Rien n'est écrit.
+            if (readMB == null && main != null && letter != null && main["system"] is bool && (bool)main["system"])
+            {
+                c.Say("Mesure de la vitesse de lecture (environ 4 s)…");
+                c.Progress(-1);
+                try { double v = DiskRead.MeasureMBs(letter + ":", 4); if (v > 0) readMB = U.Num(v); } catch { }
+                c.Progress(100);
+            }
             if (main != null) main["readMB"] = readMB;
             c.R["disks"] = disks;
 
@@ -345,7 +397,10 @@ namespace PCScope
             {
                 try
                 {
-                    foreach (ManagementBaseObject r in mo.GetRelated("MSFT_StorageReliabilityCounter"))
+                    // Délai de 20 s comme les autres requêtes : un disque mourant peut bloquer les commandes SMART.
+                    EnumerationOptions opts = new EnumerationOptions();
+                    opts.Timeout = TimeSpan.FromSeconds(20);
+                    foreach (ManagementBaseObject r in mo.GetRelated("MSFT_StorageReliabilityCounter", null, null, null, null, null, false, opts))
                         return r;
                 }
                 catch { }
@@ -372,6 +427,15 @@ namespace PCScope
                     }
             }
             return null;
+        }
+
+        // N° de série du disque : certains pilotes NVMe ajoutent un point final (ex. « 0000_1111_2222_3333. »).
+        static string DiskSerial(object o)
+        {
+            string s = U.Clean(o);
+            if (s == null) return null;
+            s = s.TrimEnd('.', ' ');
+            return s.Length == 0 ? null : s;
         }
 
         static string BusName(object o)

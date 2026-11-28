@@ -56,13 +56,21 @@ namespace PCScope
             BitConverter.GetBytes(specSize).CopyTo(input, 24);
             BitConverter.GetBytes(dataLen).CopyTo(input, 28);
             byte[] output = new byte[input.Length];
-            using (SafeFileHandle h = CreateFile("\\\\.\\PhysicalDrive" + diskNumber, 0xC0000000, 3, IntPtr.Zero, 3, 0, IntPtr.Zero))
+            // Accès 0 d'abord : la requête de propriété fonctionne alors SANS droits administrateur
+            // (testé : usure, heures, température lues). Lecture/écriture seulement en secours.
+            bool ok = false;
+            foreach (uint access in new uint[] { 0, 0xC0000000 })
             {
-                if (h.IsInvalid) { r.Error = "accès refusé (" + Marshal.GetLastWin32Error() + ")"; return r; }
-                int ret;
-                if (!DeviceIoControl(h, IOCTL_STORAGE_QUERY_PROPERTY, input, input.Length, output, output.Length, out ret, IntPtr.Zero))
-                { r.Error = "non pris en charge (" + Marshal.GetLastWin32Error() + ")"; return r; }
+                using (SafeFileHandle h = CreateFile("\\\\.\\PhysicalDrive" + diskNumber, access, 3, IntPtr.Zero, 3, 0, IntPtr.Zero))
+                {
+                    if (h.IsInvalid) { r.Error = "accès refusé (" + Marshal.GetLastWin32Error() + ")"; continue; }
+                    int ret;
+                    if (DeviceIoControl(h, IOCTL_STORAGE_QUERY_PROPERTY, input, input.Length, output, output.Length, out ret, IntPtr.Zero)) { ok = true; break; }
+                    r.Error = "non pris en charge (" + Marshal.GetLastWin32Error() + ")";
+                }
             }
+            if (!ok) return r;
+            r.Error = null;
             int offset = 8 + BitConverter.ToInt32(output, 8 + 16);
             byte[] d = new byte[dataLen];
             Array.Copy(output, offset, d, 0, dataLen);
@@ -203,6 +211,84 @@ namespace PCScope
             GC.Collect();
             if (failed) return 0;   // mesure partielle = débit sous-estimé : « non mesuré » plutôt qu'une fausse valeur
             return total / 1e9;
+        }
+    }
+
+    // Vitesse de lecture du disque SANS droits administrateur : lecture séquentielle non mise en cache
+    // (FILE_FLAG_NO_BUFFERING) de gros fichiers de Windows déjà présents. Lecture seule, rien n'est écrit.
+    // Résultat en Mo/s, ou 0 si la mesure n'a pas pu se faire (moins de 256 Mo lus).
+    public static class DiskRead
+    {
+        [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+        static extern SafeFileHandle CreateFile(string name, uint access, uint share, IntPtr sec, uint disp, uint flags, IntPtr tmpl);
+        [DllImport("kernel32.dll", SetLastError = true)]
+        static extern bool ReadFile(SafeFileHandle h, IntPtr buf, int toRead, out int read, IntPtr ov);
+        [DllImport("kernel32.dll", SetLastError = true)]
+        static extern IntPtr VirtualAlloc(IntPtr addr, UIntPtr size, uint type, uint protect);
+        [DllImport("kernel32.dll", SetLastError = true)]
+        static extern bool VirtualFree(IntPtr addr, UIntPtr size, uint type);
+
+        const uint GENERIC_READ = 0x80000000, SHARE_ALL = 7, OPEN_EXISTING = 3;
+        const uint NO_BUFFERING = 0x20000000, SEQUENTIAL = 0x08000000;
+        const int BLOCK = 4 * 1024 * 1024;
+
+        public static double MeasureMBs(string drive, int seconds)
+        {
+            // Plus gros fichiers des dossiers système (non récursif, rapide).
+            List<System.IO.FileInfo> files = new List<System.IO.FileInfo>();
+            string win = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+            if (!win.StartsWith(drive, StringComparison.OrdinalIgnoreCase)) return 0;
+            foreach (string dir in new string[] { System.IO.Path.Combine(win, "System32"), System.IO.Path.Combine(win, "SysWOW64"), win })
+            {
+                // Fichiers compressés par Windows (CompactOS / WOF = point d'analyse) exclus : leur lecture
+                // renverrait plus d'octets que le disque n'en lit réellement.
+                System.IO.FileAttributes skip = System.IO.FileAttributes.ReparsePoint | System.IO.FileAttributes.Compressed | System.IO.FileAttributes.SparseFile;
+                try { foreach (System.IO.FileInfo f in new System.IO.DirectoryInfo(dir).GetFiles()) if (f.Length >= 8L * 1024 * 1024 && (f.Attributes & skip) == 0) files.Add(f); }
+                catch { }
+            }
+            files.Sort(delegate (System.IO.FileInfo a, System.IO.FileInfo b) { return b.Length.CompareTo(a.Length); });
+
+            // 4 lectures en parallèle (comme un vrai usage SSD) : une seule file sous-estime fortement un disque NVMe.
+            const int N = 4;
+            long[] bytes = new long[N];
+            Thread[] th = new Thread[N];
+            Stopwatch sw = Stopwatch.StartNew();
+            for (int t = 0; t < N; t++)
+            {
+                int idx = t;
+                th[t] = new Thread(delegate ()
+                {
+                    IntPtr buf = VirtualAlloc(IntPtr.Zero, (UIntPtr)BLOCK, 0x3000, 0x04);   // aligné sur la page, exigé sans cache
+                    if (buf == IntPtr.Zero) return;
+                    try
+                    {
+                        for (int i = idx; i < files.Count; i += N)
+                        {
+                            if (sw.Elapsed.TotalSeconds >= seconds) break;
+                            using (SafeFileHandle h = CreateFile(files[i].FullName, GENERIC_READ, SHARE_ALL, IntPtr.Zero, OPEN_EXISTING, NO_BUFFERING | SEQUENTIAL, IntPtr.Zero))
+                            {
+                                if (h.IsInvalid) continue;
+                                int read;
+                                while (sw.Elapsed.TotalSeconds < seconds && ReadFile(h, buf, BLOCK, out read, IntPtr.Zero) && read > 0)
+                                {
+                                    bytes[idx] += read;
+                                    if (read < BLOCK) break;
+                                }
+                            }
+                        }
+                    }
+                    catch { }
+                    finally { VirtualFree(buf, UIntPtr.Zero, 0x8000); }
+                });
+                th[t].IsBackground = true;
+                th[t].Start();
+            }
+            foreach (Thread t in th) t.Join();
+            double s = sw.Elapsed.TotalSeconds;
+            long total = 0;
+            foreach (long b in bytes) total += b;
+            if (total < 256L * 1024 * 1024 || s <= 0) return 0;
+            return total / s / 1e6;
         }
     }
 }

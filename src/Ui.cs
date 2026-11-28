@@ -43,7 +43,7 @@ namespace PCScope
     // ---------------------------------------------------------------- Polices (Segoe UI Variable, repli Segoe UI)
     class Fonts : IDisposable
     {
-        public Font Brand, BrandLight, Version, Line, Head, Body, BodySemi, Detail, Small, Verdict, Big, Unit, Button, AskTitle;
+        public Font Brand, BrandLight, Version, Line, Head, Body, BodySemi, Sub, Detail, Small, Verdict, Big, Unit, Button, AskTitle;
         readonly List<Font> all = new List<Font>();
 
         public Fonts(float s)
@@ -55,12 +55,13 @@ namespace PCScope
             Head = Make(true, true, 15f * s);
             Body = Make(false, false, 13.5f * s);
             BodySemi = Make(false, true, 13.5f * s);
+            Sub = Make(false, false, 13f * s);
             Detail = Make(false, false, 12.5f * s);
             Small = Make(false, false, 12f * s);
             Verdict = Make(true, true, 22f * s);
             Big = Make(true, true, 44f * s);
             Unit = Make(true, false, 16f * s);
-            Button = Make(false, true, 13f * s);   // planche v3 : 13 px (graisse 500 ≈ demi-gras, Segoe n'a pas de « Medium » GDI)
+            Button = Make(false, true, 13f * s);   // planche v3 : 13 px, graisse 500 ≈ demi-gras (dessiné en GDI+, plus fin que le demi-gras GDI)
             AskTitle = Make(true, true, 18f * s);
         }
 
@@ -158,14 +159,27 @@ namespace PCScope
             {
                 if (fill != null) g.FillPath(fill, p);
                 else using (SolidBrush b = new SolidBrush(Th.Card)) g.FillPath(b, p);
-                RectangleF hl = new RectangleF(r.X, r.Y, r.Width, Math.Max(2f, 28f * s));
-                using (LinearGradientBrush lb = new LinearGradientBrush(hl, Color.FromArgb(26, 255, 255, 255), Color.FromArgb(0, 255, 255, 255), LinearGradientMode.Vertical))
+                using (LinearGradientBrush lb = Fade(r, 26, Math.Max(2f, 28f * s)))
                 using (Pen pen = new Pen(lb, Math.Max(1f, s)))
                 {
                     RectangleF inner = r; inner.Inflate(-0.5f * s, -0.5f * s);
                     using (GraphicsPath ip = Round(inner, rad - 0.5f * s)) g.DrawPath(pen, ip);
                 }
             }
+        }
+
+        // Pinceau vertical : blanc (alpha a0) en haut → transparent à « depth » px, puis transparent jusqu'en bas.
+        // Le dégradé couvre tout le rectangle : pas de répétition en bandes plus bas.
+        public static LinearGradientBrush Fade(RectangleF r, int a0, float depth)
+        {
+            RectangleF br = new RectangleF(r.X, r.Y - 1, Math.Max(1f, r.Width), Math.Max(2f, r.Height + 2));
+            LinearGradientBrush lb = new LinearGradientBrush(br, Color.White, Color.White, LinearGradientMode.Vertical);
+            float stop = Math.Max(0.01f, Math.Min(0.99f, (depth + 1) / br.Height));
+            ColorBlend cb = new ColorBlend(3);
+            cb.Colors = new Color[] { Color.FromArgb(a0, 255, 255, 255), Color.FromArgb(0, 255, 255, 255), Color.FromArgb(0, 255, 255, 255) };
+            cb.Positions = new float[] { 0f, stop, 1f };
+            lb.InterpolationColors = cb;
+            return lb;
         }
 
         public static void CardTinted(Graphics g, RectangleF r, float s, Color tint, float amount, float stop, LinearGradientMode mode)
@@ -181,24 +195,34 @@ namespace PCScope
             }
         }
 
+        // ---- Texte. Couleur unie : GDI (TextRenderer), le rendu natif de Windows (ClearType, espacement régulier
+        //      à toutes les échelles). Pinceau dégradé (nom « Scope » de l'en-tête) : GDI+, d'où les variantes « Plus ».
+        const TextFormatFlags One = TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine;
+        static readonly Size Huge = new Size(int.MaxValue, int.MaxValue);
+
+        static int Px(float v) { return (int)Math.Round(v); }
+
         public static SizeF Measure(Graphics g, string t, Font f)
         {
-            if (string.IsNullOrEmpty(t)) return new SizeF(0, f.GetHeight(g));
-            return g.MeasureString(t, f, 100000, typo);
+            if (string.IsNullOrEmpty(t)) return new SizeF(0, LineH(g, f));
+            Size sz = TextRenderer.MeasureText(g, t, f, Huge, One);
+            return new SizeF(sz.Width, sz.Height);
+        }
+
+        public static float LineH(Graphics g, Font f) { return TextRenderer.MeasureText(g, "Ag", f, Huge, One).Height; }
+
+        public static float SpaceW(Graphics g, Font f)
+        {
+            return Math.Max(1f, TextRenderer.MeasureText(g, "a a", f, Huge, One).Width - TextRenderer.MeasureText(g, "aa", f, Huge, One).Width);
         }
 
         // Texte sur une ligne, centré verticalement sur cy. Renvoie la largeur dessinée.
-        public static float TextAt(Graphics g, string t, Font f, Brush b, float x, float cy)
-        {
-            if (string.IsNullOrEmpty(t)) return 0;
-            SizeF sz = Measure(g, t, f);
-            g.DrawString(t, f, b, x, cy - f.GetHeight(g) / 2f, typo);
-            return sz.Width;
-        }
-
         public static float TextAt(Graphics g, string t, Font f, Color c, float x, float cy)
         {
-            using (SolidBrush b = new SolidBrush(c)) return TextAt(g, t, f, b, x, cy);
+            if (string.IsNullOrEmpty(t)) return 0;
+            Size sz = TextRenderer.MeasureText(g, t, f, Huge, One);
+            TextRenderer.DrawText(g, t, f, new Point(Px(x), Px(cy - sz.Height / 2f)), c, One);
+            return sz.Width;
         }
 
         public static void TextRight(Graphics g, string t, Font f, Color c, float right, float cy)
@@ -207,48 +231,64 @@ namespace PCScope
             TextAt(g, t, f, c, right - Measure(g, t, f).Width, cy);
         }
 
-        // Texte dans un rectangle (retour à la ligne ou non, points de suspension).
+        public static SizeF MeasurePlus(Graphics g, string t, Font f)
+        {
+            if (string.IsNullOrEmpty(t)) return new SizeF(0, f.GetHeight(g));
+            return g.MeasureString(t, f, 100000, typo);
+        }
+
+        public static float TextAtPlus(Graphics g, string t, Font f, Brush b, float x, float cy)
+        {
+            if (string.IsNullOrEmpty(t)) return 0;
+            SizeF sz = MeasurePlus(g, t, f);
+            g.DrawString(t, f, b, x, cy - f.GetHeight(g) / 2f, typo);
+            return sz.Width;
+        }
+
+        // Texte dans un rectangle : une ligne centrée verticalement, ou plusieurs lignes ; points de suspension.
         public static void TextBox(Graphics g, string t, Font f, Color c, RectangleF r, bool wrap, StringTrimming trim, StringAlignment h)
         {
             if (string.IsNullOrEmpty(t) || r.Width <= 0 || r.Height <= 0) return;
-            using (StringFormat sf = new StringFormat())
-            using (SolidBrush b = new SolidBrush(c))
-            {
-                sf.Trimming = trim;
-                sf.Alignment = h;
-                sf.LineAlignment = StringAlignment.Near;
-                if (!wrap) sf.FormatFlags |= StringFormatFlags.NoWrap;
-                g.DrawString(t, f, b, r, sf);
-            }
+            TextFormatFlags fl = TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix;
+            if (wrap) fl |= TextFormatFlags.WordBreak | TextFormatFlags.TextBoxControl;
+            else fl |= TextFormatFlags.SingleLine | TextFormatFlags.VerticalCenter;
+            if (trim == StringTrimming.EllipsisPath) fl |= TextFormatFlags.PathEllipsis;
+            else if (trim == StringTrimming.EllipsisWord && !wrap) fl |= TextFormatFlags.WordEllipsis;
+            else if (trim != StringTrimming.None) fl |= TextFormatFlags.EndEllipsis;
+            if (h == StringAlignment.Far) fl |= TextFormatFlags.Right;
+            else if (h == StringAlignment.Center) fl |= TextFormatFlags.HorizontalCenter;
+            Rectangle rr = Rectangle.FromLTRB(Px(r.Left), Px(r.Top), Px(r.Right), Px(r.Bottom));
+            TextRenderer.DrawText(g, t, f, rr, c, fl);
         }
 
         public static SizeF MeasureBox(Graphics g, string t, Font f, float width)
         {
             if (string.IsNullOrEmpty(t)) return SizeF.Empty;
-            using (StringFormat sf = new StringFormat()) return g.MeasureString(t, f, new SizeF(width, 100000f), sf);
+            Size sz = TextRenderer.MeasureText(g, t, f, new Size(Math.Max(1, (int)Math.Floor(width)), int.MaxValue),
+                TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix | TextFormatFlags.WordBreak | TextFormatFlags.TextBoxControl);
+            return new SizeF(sz.Width, sz.Height);
         }
 
-        // Chiffres à chasse fixe : chaque chiffre occupe la largeur de « 0 » (GDI+ ne sait pas activer tnum).
+        // Chiffres à chasse fixe : chaque chiffre occupe la largeur de « 0 » (ni GDI ni GDI+ n'activent tnum).
         public static float Tabular(Graphics g, string t, Font f, Color c, float x, float cy, bool draw)
         {
             if (string.IsNullOrEmpty(t)) return 0;
-            float cell = Measure(g, "0", f).Width, w = 0, top = cy - f.GetHeight(g) / 2f;
-            using (SolidBrush b = new SolidBrush(c))
+            float cell = Measure(g, "0", f).Width, w = 0, sp = SpaceW(g, f);
+            int top = Px(cy - LineH(g, f) / 2f);
+            foreach (char ch in t)
             {
-                foreach (char ch in t)
+                if (ch == ' ') { w += sp; continue; }
+                string one = ch.ToString();
+                float cw = Measure(g, one, f).Width;
+                if (char.IsDigit(ch))
                 {
-                    string one = ch.ToString();
-                    float cw = Measure(g, one, f).Width;
-                    if (char.IsDigit(ch))
-                    {
-                        if (draw) g.DrawString(one, f, b, x + w + (cell - cw) / 2f, top, typo);
-                        w += cell;
-                    }
-                    else
-                    {
-                        if (draw) g.DrawString(one, f, b, x + w, top, typo);
-                        w += cw;
-                    }
+                    if (draw) TextRenderer.DrawText(g, one, f, new Point(Px(x + w + (cell - cw) / 2f), top), c, One);
+                    w += cell;
+                }
+                else
+                {
+                    if (draw) TextRenderer.DrawText(g, one, f, new Point(Px(x + w), top), c, One);
+                    w += cw;
                 }
             }
             return w;
@@ -359,8 +399,7 @@ namespace PCScope
                     else if (Hover) { c1 = Th.Mix(c1, Color.White, 0.10f); c2 = Th.Mix(c2, Color.White, 0.10f); }
                     RectangleF gr = R; gr.Inflate(1, 1);
                     using (LinearGradientBrush b = new LinearGradientBrush(gr, c1, c2, LinearGradientMode.Vertical)) g.FillPath(b, p);
-                    RectangleF hl = new RectangleF(R.X, R.Y, R.Width, R.Height / 2f);
-                    using (LinearGradientBrush lb = new LinearGradientBrush(new RectangleF(hl.X, hl.Y - 1, hl.Width, hl.Height + 2), Color.FromArgb(Enabled ? 40 : 10, 255, 255, 255), Color.FromArgb(0, 255, 255, 255), LinearGradientMode.Vertical))
+                    using (LinearGradientBrush lb = Gx.Fade(R, Enabled ? 40 : 10, R.Height / 2f))
                     using (Pen pen = new Pen(lb, Math.Max(1f, s))) g.DrawPath(pen, p);
                 }
                 else
@@ -374,8 +413,8 @@ namespace PCScope
             }
             Color tc = Primary ? Th.OnAccent : Th.Ink;
             if (!Enabled) tc = Th.Ink3;
-            float w = Gx.Measure(g, Text, f).Width;
-            Gx.TextAt(g, Text, f, tc, R.X + (R.Width - w) / 2f, R.Y + R.Height / 2f);
+            float w = Gx.MeasurePlus(g, Text, f).Width;
+            using (SolidBrush tb = new SolidBrush(tc)) Gx.TextAtPlus(g, Text, f, tb, R.X + (R.Width - w) / 2f, R.Y + R.Height / 2f);
         }
     }
 
@@ -391,6 +430,22 @@ namespace PCScope
         [DllImport("user32.dll")] public static extern int GetDpiForWindow(IntPtr hwnd);
         [DllImport("dwmapi.dll")] public static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
         [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
+
+        [DllImport("user32.dll")] static extern bool SetProcessDpiAwarenessContext(IntPtr ctx);
+        [DllImport("shcore.dll")] static extern int SetProcessDpiAwareness(int value);
+        [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
+
+        // Édition PowerShell : powershell.exe n'est pas déclaré « DPI aware », Windows étirerait la fenêtre (texte flou).
+        // On le déclare avant la première fenêtre ; sans effet si le manifeste de l'exe l'a déjà fait.
+        static bool dpiDone;
+        public static void EnsureDpiAware()
+        {
+            if (dpiDone) return;
+            dpiDone = true;
+            try { if (SetProcessDpiAwarenessContext(new IntPtr(-4))) return; } catch { }   // Per-Monitor V2 (Windows 10 1703+)
+            try { if (SetProcessDpiAwareness(2) == 0) return; } catch { }                   // Per-Monitor (Windows 8.1+)
+            try { SetProcessDPIAware(); } catch { }
+        }
 
         public static int Dpi(Control c)
         {
@@ -418,13 +473,13 @@ namespace PCScope
     // ---------------------------------------------------------------- Fenêtre principale
     public class ProgressForm : Form
     {
-        const int LogicalW = 560, LogicalH = 620;
+        const int LogicalW = 600, LogicalH = 620;
         const int WM_DPICHANGED = 0x02E0;
 
         static readonly string[] DefaultTitles = {
             "Identification de la machine", "Batterie", "Disques (SMART, usure, vitesse)",
             "Processeur, mémoire, carte graphique, écran", "Âge de la machine", "Windows et licence",
-            "Test de la mémoire", "Test du processeur et de la chauffe", "Calcul des scores" };
+            "Vitesse de la mémoire", "Test du processeur et de la chauffe", "Calcul des scores" };
 
         readonly string version;
         readonly bool admin;
@@ -443,12 +498,15 @@ namespace PCScope
 
         string verdictText, verdictLevel, reportPath, failMessage;
         double? wear, perf;
+        bool onBattery;
+        string[] negotiate = new string[0];
 
         readonly Btn btnOpen = new Btn(), btnClose = new Btn();
         readonly List<Btn> buttons = new List<Btn>();
 
         public ProgressForm(string version, bool admin)
         {
+            NativeUi.EnsureDpiAware();
             this.version = version ?? "";
             this.admin = admin;
             for (int i = 0; i < 9; i++) { steps[i] = new StepItem(); steps[i].Title = DefaultTitles[i]; }
@@ -505,7 +563,7 @@ namespace PCScope
             if (old != null) old.Dispose();
         }
 
-        // Taille = maquette (560 × 620) × échelle de l'écran, réduite si la fenêtre (barre de titre comprise)
+        // Taille = maquette (600 × 620) × échelle de l'écran, réduite si la fenêtre (barre de titre comprise)
         // ne tient pas dans la zone de travail (ex. 1366 × 768 à 125 %, 1920 × 1080 à 175 %). Puis ramenée dans l'écran.
         void SizeToScreen(int dpi, Screen scr, bool center)
         {
@@ -567,12 +625,29 @@ namespace PCScope
         }
 
         // ------------------------------------------------ API appelée depuis le fil de travail
+        // Après la fermeture de la fenêtre, tous les appels sont ignorés (jamais d'exception, jamais d'attente).
+        volatile bool closed;
+
+        protected override void OnFormClosed(FormClosedEventArgs e)
+        {
+            closed = true;
+            try { anim.Stop(); } catch { }
+            base.OnFormClosed(e);
+        }
+
         void Post(MethodInvoker a)
         {
+            MethodInvoker safe = delegate
+            {
+                if (closed || IsDisposed) return;
+                try { a(); }
+                catch (ObjectDisposedException) { }
+                catch (InvalidOperationException) { }
+            };
             try
             {
-                if (IsDisposed || !IsHandleCreated) return;
-                if (InvokeRequired) BeginInvoke(a); else a();
+                if (closed || IsDisposed || !IsHandleCreated) return;
+                if (InvokeRequired) BeginInvoke(safe); else safe();
             }
             catch (ObjectDisposedException) { }
             catch (InvalidOperationException) { }
@@ -620,18 +695,29 @@ namespace PCScope
             });
         }
 
+        // Question modale ; le fil de travail attend la réponse, mais jamais une fenêtre fermée
+        // (pas d'Invoke bloquant : BeginInvoke + attente par tranches qui s'arrête si la fenêtre se ferme).
         public bool Ask(string title, string message)
         {
-            try
+            if (closed || IsDisposed || !IsHandleCreated) return true;
+            System.Threading.ManualResetEvent answered = new System.Threading.ManualResetEvent(false);
+            MethodInvoker show = delegate
             {
-                if (IsDisposed || !IsHandleCreated) return true;
-                MethodInvoker show = delegate
+                try
                 {
-                    if (IsDisposed) return;
+                    if (closed || IsDisposed) return;
                     using (AskDialog d = new AskDialog(S, title, message, Icon))
                         d.ShowDialog(this);
-                };
-                if (InvokeRequired) Invoke(show); else show();
+                }
+                catch { }
+                finally { try { answered.Set(); } catch { } }
+            };
+            try
+            {
+                if (!InvokeRequired) { show(); return true; }
+                BeginInvoke(show);
+                while (!answered.WaitOne(200))
+                    if (closed || IsDisposed || !IsHandleCreated) break;
             }
             catch { }
             return true;
@@ -639,13 +725,28 @@ namespace PCScope
 
         public void Done(string verdictText, string verdictLevel, double? wear, double? perf, string reportPath)
         {
+            Done(verdictText, verdictLevel, wear, perf, reportPath, null);
+        }
+
+        // negotiate : points à négocier, un par entrée, « élément|constat|conseil » (constat et conseil facultatifs).
+        public void Done(string verdictText, string verdictLevel, double? wear, double? perf, string reportPath, string[] negotiate)
+        {
+            Done(verdictText, verdictLevel, wear, perf, reportPath, negotiate, false);
+        }
+
+        // onBattery : test fait sur batterie (score de performance sous-estimé, dit sous la carte Performance).
+        public void Done(string verdictText, string verdictLevel, double? wear, double? perf, string reportPath, string[] negotiate, bool onBattery)
+        {
+            string[] neg = negotiate == null ? new string[0] : (string[])negotiate.Clone();
             Post(delegate
             {
                 for (int i = 0; i < 9; i++) if (steps[i].State == 1) steps[i].State = 2;
                 this.verdictText = verdictText;
                 this.verdictLevel = verdictLevel;
                 this.wear = wear; this.perf = perf;
+                this.onBattery = onBattery;
                 this.reportPath = reportPath;
+                this.negotiate = neg;
                 mode = 1;
                 anim.Stop();
                 barRect = RectangleF.Empty; runRect = RectangleF.Empty;
@@ -668,6 +769,29 @@ namespace PCScope
                 Invalidate();
                 Activate();
             });
+        }
+
+        // ------------------------------------------------ Rendu hors écran (Ui.Snapshot)
+        internal void SnapScale(float s)
+        {
+            ApplyScale(s);
+            snapSize = new Size((int)Math.Round(LogicalW * S), (int)Math.Round(LogicalH * S));
+        }
+
+        internal float SnapS { get { return S; } }
+
+        internal void SnapProgressNow() { anim.Stop(); if (pct >= 0) shownPct = pct; }
+
+        internal Bitmap SnapRender()
+        {
+            Size cs = Canvas;
+            Bitmap bmp = new Bitmap(cs.Width, cs.Height, PixelFormat.Format24bppRgb);
+            using (Graphics g = Graphics.FromImage(bmp))
+            {
+                Gx.Quality(g);
+                PaintAll(g);
+            }
+            return bmp;
         }
 
         // ------------------------------------------------ Animation de la barre
@@ -762,7 +886,8 @@ namespace PCScope
         void OpenReport()
         {
             if (string.IsNullOrEmpty(reportPath)) return;
-            try { Process.Start("explorer.exe", "\"" + reportPath + "\""); } catch { }
+            // Explorateur de Windows par son chemin complet ; élévation par un autre compte : ouvert par l'instance d'origine.
+            Program.Deliver(reportPath);
         }
 
         // ------------------------------------------------ Dessin
@@ -784,10 +909,20 @@ namespace PCScope
                 return;
             }
 
-            Gx.Background(g, ClientRectangle);
+            PaintAll(g);
+        }
+
+        // Taille de dessin : la zone client, ou la taille imposée par Ui.Snapshot (rendu hors écran).
+        Size snapSize = Size.Empty;
+        Size Canvas { get { return snapSize.IsEmpty ? ClientSize : snapSize; } }
+
+        internal void PaintAll(Graphics g)
+        {
+            Size cs = Canvas;
+            Gx.Background(g, new Rectangle(0, 0, cs.Width, cs.Height));
 
             float top = PaintHeader(g);
-            RectangleF area = new RectangleF(D(24), top, ClientSize.Width - D(48), ClientSize.Height - D(24) - top);
+            RectangleF area = new RectangleF(D(24), top, cs.Width - D(48), cs.Height - D(24) - top);
             if (mode == 0) PaintSteps(g, area);
             else if (mode == 1) PaintResult(g, area);
             else PaintFail(g, area);
@@ -802,14 +937,14 @@ namespace PCScope
             Logo.Draw(g, new RectangleF(x, cy - D(15), D(30), D(30)), true);
 
             float tx = x + D(40);
-            tx += Gx.TextAt(g, "PC", F.Brand, Th.Ink, tx, cy);
-            float sw = Gx.Measure(g, "Scope", F.Brand).Width;
+            using (SolidBrush ink = new SolidBrush(Th.Ink)) tx += Gx.TextAtPlus(g, "PC", F.Brand, ink, tx, cy);
+            float sw = Gx.MeasurePlus(g, "Scope", F.Brand).Width;
             RectangleF gr = new RectangleF(tx - 1, cy - D(12), sw + 2, D(24));
             using (LinearGradientBrush b = new LinearGradientBrush(gr, Th.Accent, Th.Accent2, LinearGradientMode.Horizontal))
-                tx += Gx.TextAt(g, "Scope", F.Brand, b, tx, cy);
-            Gx.TextAt(g, " TRUST", F.BrandLight, Th.Ink3, tx, cy);
+                tx += Gx.TextAtPlus(g, "Scope", F.Brand, b, tx, cy);
+            using (SolidBrush ink3 = new SolidBrush(Th.Ink3)) Gx.TextAtPlus(g, " TRUST", F.BrandLight, ink3, tx, cy);
 
-            if (version.Length > 0) Gx.TextRight(g, "version " + version, F.Version, Th.Ink3, ClientSize.Width - D(24), cy);
+            if (version.Length > 0) Gx.TextRight(g, "version " + version, F.Version, Th.Ink3, Canvas.Width - D(24), cy);
 
             float ly = D(70);
             using (SolidBrush b = new SolidBrush(Th.Ok)) g.FillEllipse(b, x + D(1), ly - D(3.5f), D(7), D(7));
@@ -820,7 +955,7 @@ namespace PCScope
             {
                 float wy = D(93);
                 Gx.WarnTriangle(g, new RectangleF(x - D(1.5f), wy - D(6.5f), D(13), D(13)), Th.Warn, 1f);
-                Gx.TextAt(g, "Sans droits administrateur : état détaillé du disque non mesuré", F.Line, Th.Warn, x + D(16), wy);
+                Gx.TextAt(g, "Sans droits administrateur : quelques mesures peuvent manquer", F.Line, Th.Warn, x + D(16), wy);
                 contentTop = D(120);
             }
             return contentTop;
@@ -841,7 +976,7 @@ namespace PCScope
             using (Pen p = new Pen(Th.Line, Math.Max(1f, S))) g.DrawLine(p, area.X + D(1), area.Y + D(50), area.Right - D(1), area.Y + D(50));
 
             float rowsTop = area.Y + D(56), rowsBottom = area.Bottom - D(10);
-            float extra = D(30);
+            float extra = D(34);
             float rowH = (rowsBottom - rowsTop - extra) / 9f;
             float markX = left + D(10), titleX = left + D(32);
             float[] cyArr = new float[9];
@@ -896,7 +1031,7 @@ namespace PCScope
                             g.FillEllipse(b, dot);
                     }
                     runCy = cy; runTitleX = titleX; runRight = right;
-                    runRect = new RectangleF(titleX - D(2), cy - D(13), right - titleX + D(4), D(34) + D(4) + D(16));
+                    runRect = new RectangleF(titleX - D(2), cy - D(14), right - titleX + D(4), D(58));
                     DrawRunning(g, s, cy, titleX, right);
                 }
             }
@@ -915,11 +1050,11 @@ namespace PCScope
             }
             Gx.TextBox(g, s.Title, F.BodySemi, Th.Ink, new RectangleF(titleX, cy - F.BodySemi.GetHeight(g) / 2f, right - titleX - rw, F.BodySemi.GetHeight(g) + D(2)), false, StringTrimming.EllipsisCharacter, StringAlignment.Near);
 
-            float dcy = cy + D(20);
+            float dcy = cy + D(21);
             string det = string.IsNullOrEmpty(s.Detail) ? "En cours…" : s.Detail;
             Gx.TextBox(g, det, F.Detail, s.Incomplete ? Th.Warn : Th.Ink2, new RectangleF(titleX, dcy - F.Detail.GetHeight(g) / 2f, right - titleX, F.Detail.GetHeight(g) + D(2)), false, StringTrimming.EllipsisCharacter, StringAlignment.Near);
 
-            barRect = new RectangleF(titleX, cy + D(34), right - titleX, D(4));
+            barRect = new RectangleF(titleX, cy + D(37), right - titleX, D(4));
             PaintBar(g, barRect);
         }
 
@@ -947,90 +1082,235 @@ namespace PCScope
             }
         }
 
+        // Mêmes seuils et mêmes mots que le rapport (rapport.html : wearWord, perfWord).
+        static string WearWord(double? w, out string level)
+        {
+            if (!w.HasValue) { level = ""; return "Non mesurée"; }
+            if (w.Value < 25) { level = "ok"; return "Usure faible"; }
+            if (w.Value < 55) { level = "warn"; return "Usure moyenne"; }
+            level = "bad"; return "Usure forte";
+        }
+
+        static string PerfWord(double? p)
+        {
+            if (!p.HasValue) return "Non mesurée";
+            if (p.Value >= 70) return "Très puissant";
+            if (p.Value >= 45) return "Bonne puissance";
+            if (p.Value >= 25) return "Correcte pour un usage courant";
+            return "Puissance limitée";
+        }
+
+        // « élément|constat|conseil » → 3 morceaux (vides si absents).
+        static string[] SplitNeg(string item)
+        {
+            string[] p = (item ?? "").Split(new char[] { '|' }, 3);
+            string[] r = new string[3];
+            for (int i = 0; i < 3; i++) r[i] = i < p.Length && p[i] != null ? p[i].Trim() : "";
+            return r;
+        }
+
+        int IncompleteCount()
+        {
+            int inc = 0;
+            foreach (StepItem s in steps) if (s.Incomplete) inc++;
+            return inc;
+        }
+
         void PaintResult(Graphics g, RectangleF area)
         {
             string level = verdictLevel == "ok" || verdictLevel == "warn" || verdictLevel == "bad" ? verdictLevel : "";
             Color vc = Th.Level(level);
             string vt = string.IsNullOrEmpty(verdictText) ? "Analyse terminée" : verdictText;
+            string[] neg = negotiate ?? new string[0];
+            int n = neg.Length, inc = IncompleteCount();
 
-            // Verdict
-            RectangleF vr = new RectangleF(area.X, area.Y, area.Width, D(104));
-            Gx.CardTinted(g, vr, S, vc, 0.10f, 0.45f, LinearGradientMode.Horizontal);
-            RectangleF sq = new RectangleF(vr.X + D(22), vr.Y + (vr.Height - D(44)) / 2f, D(44), D(44));
-            Gx.StatusSquare(g, sq, S, level);
-            float tx = sq.Right + D(16);
-            Gx.TextAt(g, vt, F.Verdict, vc, tx, vr.Y + D(40));
-            int inc = 0;
-            foreach (StepItem s in steps) if (s.Incomplete) inc++;
-            string sub = inc == 0 ? "Analyse terminée : les 9 étapes ont été réalisées."
-                : (inc == 1 ? "Analyse terminée : 1 étape incomplète, voir le rapport."
-                            : "Analyse terminée : " + inc.ToString(CultureInfo.InvariantCulture) + " étapes incomplètes, voir le rapport.");
-            Gx.TextBox(g, sub, F.Detail, inc == 0 ? Th.Ink2 : Th.Warn, new RectangleF(tx, vr.Y + D(66) - F.Detail.GetHeight(g) / 2f, vr.Right - D(20) - tx, F.Detail.GetHeight(g) + D(2)), false, StringTrimming.EllipsisCharacter, StringAlignment.Near);
-
-            // Scores
-            float gap = D(14), cw = (area.Width - gap) / 2f, sy = vr.Bottom + gap, sh = D(172);
-            ScoreCard(g, new RectangleF(area.X, sy, cw, sh), "Usure", wear, "0 = comme neuf", true);
-            ScoreCard(g, new RectangleF(area.X + cw + gap, sy, cw, sh), "Performance", perf, "100 = portable neuf haut de gamme", false);
-
-            // Boutons et chemin du rapport
+            // ---- Pied : boutons (bas droite) et chemin du rapport au-dessus
             float bh = D(40), by = area.Bottom - bh;
-            float wOpen = Math.Max(D(170), Gx.Measure(g, btnOpen.Text, F.Button).Width + D(40));
-            float wClose = Math.Max(D(104), Gx.Measure(g, btnClose.Text, F.Button).Width + D(40));
+            float wOpen = Math.Max(D(168), Gx.MeasurePlus(g, btnOpen.Text, F.Button).Width + D(48));
+            float wClose = Math.Max(D(104), Gx.MeasurePlus(g, btnClose.Text, F.Button).Width + D(48));
             btnOpen.R = new RectangleF(area.Right - wOpen, by, wOpen, bh);
             btnClose.R = new RectangleF(btnOpen.R.X - D(10) - wClose, by, wClose, bh);
 
-            float py = by - D(18) - D(36);
+            float pathCy = by - D(22);
+            float x0 = area.X + D(4);
             if (!string.IsNullOrEmpty(reportPath))
             {
-                Gx.TextAt(g, "Rapport enregistré", F.Small, Th.Ink3, area.X + D(2), py + D(8));
-                Gx.TextBox(g, reportPath, F.Small, Th.Ink3, new RectangleF(area.X + D(2), py + D(18), area.Width - D(4), F.Small.GetHeight(g) + D(2)), false, StringTrimming.EllipsisPath, StringAlignment.Near);
+                float lw = Gx.TextAt(g, "Rapport enregistré :", F.Small, Th.Ink3, x0, pathCy) + D(6);
+                float lh = F.Small.GetHeight(g);
+                Gx.TextBox(g, reportPath, F.Small, Th.Ink2, new RectangleF(x0 + lw, pathCy - lh / 2f, area.Right - D(4) - x0 - lw, lh + D(2)), false, StringTrimming.EllipsisPath, StringAlignment.Near);
             }
             else
             {
-                Gx.TextBox(g, "Le rapport n'a pas pu être enregistré (dossier en lecture seule ?).", F.Small, Th.Warn, new RectangleF(area.X + D(2), py + D(10), area.Width - D(4), D(40)), true, StringTrimming.EllipsisCharacter, StringAlignment.Near);
+                Gx.WarnTriangle(g, new RectangleF(x0 - D(1), pathCy - D(7), D(14), D(14)), Th.Warn, 1f);
+                Gx.TextAt(g, "Le rapport n'a pas pu être enregistré (dossier en lecture seule ?).", F.Small, Th.Warn, x0 + D(18), pathCy);
+            }
+            float limit = pathCy - D(20);   // bas du contenu
+
+            // ---- Hauteurs
+            float gap = D(12), scoreH = D(164), rowH = D(30);
+            float headH = inc > 0 ? D(104) : D(84);
+            int rows = 0; bool more = false;
+            if (n > 0)
+            {
+                float room = limit - area.Y - headH - D(4) - D(10) - gap - scoreH;
+                int fit = Math.Max(1, (int)Math.Floor(room / rowH));
+                if (n <= fit) rows = n; else { rows = Math.Max(1, fit - 1); more = true; }
+            }
+            float listH = n > 0 ? D(4) + (rows + (more ? 1 : 0)) * rowH + D(10) : 0;
+
+            // ---- Verdict
+            RectangleF vr = new RectangleF(area.X, area.Y, area.Width, headH + listH);
+            Gx.CardTinted(g, vr, S, vc, 0.10f, 0.45f, LinearGradientMode.Horizontal);
+            RectangleF sq = new RectangleF(vr.X + D(20), vr.Y + D(20), D(44), D(44));
+            Gx.StatusSquare(g, sq, S, level);
+            float tx = sq.Right + D(16), tr = vr.Right - D(20);
+            Gx.TextAt(g, vt, F.Verdict, vc, tx, vr.Y + D(33));
+            string sub;
+            if (level == "ok") sub = "Aucun point important à négocier.";
+            else if (level == "bad") sub = "Défaut important : à éviter ou à négocier fortement.";
+            else if (level == "warn")
+                sub = n == 0 ? "Machine utilisable, mais des points font baisser le prix."
+                    : "Machine utilisable, mais " + n.ToString(CultureInfo.InvariantCulture) + (n > 1 ? " points font" : " point fait") + " baisser le prix.";
+            else sub = "Les 9 étapes sont terminées.";
+            float lhSub = F.Sub.GetHeight(g);
+            Gx.TextBox(g, sub, F.Sub, Th.Ink2, new RectangleF(tx, vr.Y + D(55) - lhSub / 2f, tr - tx, lhSub + D(2)), false, StringTrimming.EllipsisCharacter, StringAlignment.Near);
+            if (inc > 0)
+            {
+                string it = inc == 1 ? "1 étape incomplète : détail dans le rapport." : inc.ToString(CultureInfo.InvariantCulture) + " étapes incomplètes : détail dans le rapport.";
+                float icy = vr.Y + D(80);
+                Gx.Bang(g, new PointF(tx + D(6), icy), D(16), Th.Warn, D(2f));
+                Gx.TextBox(g, it, F.Sub, Th.Warn, new RectangleF(tx + D(18), icy - lhSub / 2f, tr - tx - D(18), lhSub + D(2)), false, StringTrimming.EllipsisCharacter, StringAlignment.Near);
+            }
+
+            if (n > 0)
+            {
+                float lx = vr.X + D(20), lr = vr.Right - D(20);
+                float ry = vr.Y + headH + D(4);
+                using (Pen p = new Pen(Th.Line, Math.Max(1f, S)))
+                {
+                    for (int i = 0; i < rows; i++)
+                    {
+                        g.DrawLine(p, lx, ry + i * rowH, lr, ry + i * rowH);
+                        NegRow(g, i + 1, neg[i], lx, lr, ry + i * rowH + rowH / 2f);
+                    }
+                    if (more)
+                    {
+                        float my = ry + rows * rowH;
+                        g.DrawLine(p, lx, my, lr, my);
+                        int k = n - rows;
+                        string ms = "+ " + k.ToString(CultureInfo.InvariantCulture) + (k > 1 ? " autres points" : " autre point") + " dans le rapport";
+                        Gx.TextAt(g, ms, F.Detail, Th.Ink3, lx + D(24), my + rowH / 2f);
+                    }
+                }
+            }
+
+            // ---- Scores
+            float cw = (area.Width - gap) / 2f, sy = vr.Bottom + gap;
+            ScoreCard(g, new RectangleF(area.X, sy, cw, scoreH), "Usure", wear, "0 = comme neuf · 100 = à bout", true, false);
+            ScoreCard(g, new RectangleF(area.X + cw + gap, sy, cw, scoreH), "Performance", perf,
+                onBattery ? "Mesuré sur batterie : score sous-estimé" : "100 = portable neuf haut de gamme", false, onBattery);
+
+            // ---- Conseils : carte complète s'il reste la place, sinon une seule ligne (pas de bande vide)
+            float ty = sy + scoreH + gap, tipsH = D(112), tipLineH = D(38);
+            if (limit - ty >= tipsH) Tips(g, new RectangleF(area.X, ty, area.Width, tipsH));
+            else if (limit - ty >= tipLineH) TipLine(g, new RectangleF(area.X, ty, area.Width, Math.Min(limit - ty, D(56))));
+        }
+
+        // Version courte des conseils, sur une ligne.
+        void TipLine(Graphics g, RectangleF r)
+        {
+            Gx.Card(g, r, S, null);
+            float x = r.X + D(20), right = r.Right - D(20), cy = r.Y + r.Height / 2f;
+            float lw = Gx.TextAt(g, "Avant de payer :", F.BodySemi, Th.Ink, x, cy) + Gx.SpaceW(g, F.Detail);
+            float dh = F.Detail.GetHeight(g);
+            Gx.TextBox(g, "comparez le n° de série et testez clavier, écran, ports.", F.Detail, Th.Ink2,
+                new RectangleF(x + lw, cy - dh / 2f, right - x - lw, dh + D(2)), false, StringTrimming.EllipsisCharacter, StringAlignment.Near);
+        }
+
+        void NegRow(Graphics g, int num, string item, float x, float right, float cy)
+        {
+            string[] p = SplitNeg(item);
+            Gx.Tabular(g, num.ToString(CultureInfo.InvariantCulture), F.Detail, Th.Ink3, x + D(2), cy, true);
+            float tx = x + D(24);
+            float lh = F.Body.GetHeight(g);
+
+            float hintW = 0;
+            if (p[2].Length > 0)
+            {
+                float hw = Gx.Measure(g, p[2], F.Detail).Width + D(2);
+                hintW = Math.Min(hw, (right - tx) * 0.42f);
+                float dh = F.Detail.GetHeight(g);
+                Gx.TextBox(g, p[2], F.Detail, Th.Ink3, new RectangleF(right - hintW, cy - dh / 2f, hintW, dh + D(2)), false, StringTrimming.EllipsisCharacter, StringAlignment.Far);
+            }
+            float avail = right - tx - (hintW > 0 ? hintW + D(16) : 0);
+            if (avail <= 0) return;
+            float ww = Gx.Measure(g, p[0], F.BodySemi).Width;
+            if (ww >= avail || p[1].Length == 0)
+            {
+                Gx.TextBox(g, p[0], F.BodySemi, Th.Ink, new RectangleF(tx, cy - lh / 2f, avail, lh + D(2)), false, StringTrimming.EllipsisCharacter, StringAlignment.Near);
+                return;
+            }
+            // Même boîte centrée pour les deux morceaux : lignes de base alignées.
+            Gx.TextBox(g, p[0], F.BodySemi, Th.Ink, new RectangleF(tx, cy - lh / 2f, ww + D(2), lh + D(2)), false, StringTrimming.None, StringAlignment.Near);
+            float sp = Gx.SpaceW(g, F.Body);
+            Gx.TextBox(g, p[1], F.Body, Th.Ink2, new RectangleF(tx + ww + sp, cy - lh / 2f, avail - ww - sp, lh + D(2)), false, StringTrimming.EllipsisCharacter, StringAlignment.Near);
+        }
+
+        void Tips(Graphics g, RectangleF r)
+        {
+            Gx.Card(g, r, S, null);
+            float x = r.X + D(20), right = r.Right - D(20);
+            Gx.TextAt(g, "Avant de payer", F.BodySemi, Th.Ink, x, r.Y + D(26));
+            string[] lines = {
+                "Comparez le numéro de série du rapport avec l'étiquette sous la machine.",
+                "Essayez vous-même le clavier, l'écran, les ports USB et la webcam." };
+            float dh = F.Detail.GetHeight(g);
+            for (int i = 0; i < lines.Length; i++)
+            {
+                float cy = r.Y + D(56) + i * D(26);
+                Gx.Tabular(g, (i + 1).ToString(CultureInfo.InvariantCulture), F.Detail, Th.Ink3, x + D(2), cy, true);
+                Gx.TextBox(g, lines[i], F.Detail, Th.Ink2, new RectangleF(x + D(24), cy - dh / 2f, right - x - D(24), dh + D(2)), false, StringTrimming.EllipsisCharacter, StringAlignment.Near);
             }
         }
 
-        void ScoreCard(Graphics g, RectangleF r, string label, double? v, string caption, bool isWear)
+        void ScoreCard(Graphics g, RectangleF r, string label, double? v, string caption, bool isWear, bool captionWarn)
         {
-            Gx.CardTinted(g, r, S, isWear ? Th.Warn : Th.Accent, isWear ? 0.13f : 0.14f, 0.55f, LinearGradientMode.ForwardDiagonal);
+            // Usure : teinte de son propre niveau (vert, orange, rouge ; gris si non mesurée), comme la carte du verdict.
+            string lvl = "";
+            string word = isWear ? WearWord(v, out lvl) : PerfWord(v);
+            Color tint = isWear ? (v.HasValue ? Th.Level(lvl) : Th.Ink3) : Th.Accent;
+            Gx.CardTinted(g, r, S, tint, isWear ? 0.12f : 0.14f, 0.55f, LinearGradientMode.ForwardDiagonal);
             float x = r.X + D(20), w = r.Width - D(40);
-            Gx.TextAt(g, label, F.Body, Th.Ink2, x, r.Y + D(28));
+            Gx.TextAt(g, label, F.Body, Th.Ink2, x, r.Y + D(26));
 
             string num = v.HasValue ? Math.Round(Math.Max(0, Math.Min(100, v.Value)), MidpointRounding.AwayFromZero).ToString(CultureInfo.InvariantCulture) : "—";
-            float ncy = r.Y + D(72);
+            float ncy = r.Y + D(64);
             float nw = Gx.Tabular(g, num, F.Big, v.HasValue ? Th.Ink : Th.Ink3, x - D(1), ncy, true);
             // « / 100 » aligné sur la ligne de base du grand chiffre
             float baseBig = ncy - F.Big.GetHeight(g) / 2f + BaseOffset(g, F.Big);
             float unitTop = baseBig - BaseOffset(g, F.Unit);
             float unitCy = unitTop + F.Unit.GetHeight(g) / 2f;
-            Gx.Tabular(g, " / 100", F.Unit, Th.Ink3, x + nw + D(2), unitCy, true);
+            Gx.Tabular(g, "/ 100", F.Unit, Th.Ink3, x + nw + D(6), unitCy, true);
 
-            RectangleF track = new RectangleF(x, r.Y + D(112), w, D(6));
-            if (isWear)
+            // Sens du chiffre, en mots (la couleur ne porte jamais seule l'information)
+            Color wc = !v.HasValue ? Th.Ink3 : (isWear ? Th.Level(lvl) : Th.Accent);
+            float bh = F.BodySemi.GetHeight(g);
+            Gx.TextBox(g, word, F.BodySemi, wc, new RectangleF(x, r.Y + D(101) - bh / 2f, w, bh + D(2)), false, StringTrimming.EllipsisCharacter, StringAlignment.Near);
+
+            RectangleF track = new RectangleF(x, r.Y + D(119), w, D(6));
+            float frac = v.HasValue ? (float)Math.Max(0, Math.Min(100, v.Value)) / 100f : 0f;
+            // Usure : barre de la couleur de son niveau (même seuils que le mot), léger dégradé de la même teinte.
+            if (isWear) Gx.Bar(g, track, frac, Th.Mix(wc, Th.Card, 0.25f), wc);
+            else Gx.Bar(g, track, frac, Th.Accent, Th.Accent2);
+
+            float sh = F.Small.GetHeight(g);
+            if (captionWarn)
             {
-                // dégradé vert → orange → rouge sur toute la piste, révélé jusqu'à la valeur
-                using (GraphicsPath p = Gx.Round(track, track.Height / 2f))
-                using (SolidBrush tb = new SolidBrush(Th.Track)) g.FillPath(tb, p);
-                if (v.HasValue && v.Value > 0)
-                {
-                    float frac = (float)Math.Max(0, Math.Min(100, v.Value)) / 100f;
-                    RectangleF fill = new RectangleF(track.X, track.Y, Math.Max(track.Height, track.Width * frac), track.Height);
-                    using (GraphicsPath fp = Gx.Round(fill, track.Height / 2f))
-                    using (LinearGradientBrush b = new LinearGradientBrush(new RectangleF(track.X - 1, track.Y, track.Width + 2, track.Height), Th.Ok, Th.Bad, LinearGradientMode.Horizontal))
-                    {
-                        ColorBlend cb = new ColorBlend(3);
-                        cb.Colors = new Color[] { Th.Ok, Th.Warn, Th.Bad };
-                        cb.Positions = new float[] { 0f, 0.55f, 1f };
-                        b.InterpolationColors = cb;
-                        g.FillPath(b, fp);
-                    }
-                }
+                // Avertissement : triangle + texte (jamais la couleur seule).
+                Gx.WarnTriangle(g, new RectangleF(x - D(1), r.Y + D(142) - D(6.5f), D(13), D(13)), Th.Warn, 1f);
+                Gx.TextBox(g, caption, F.Small, Th.Warn, new RectangleF(x + D(17), r.Y + D(142) - sh / 2f, w - D(17), sh + D(2)), false, StringTrimming.EllipsisCharacter, StringAlignment.Near);
             }
-            else Gx.Bar(g, track, v.HasValue ? (float)Math.Max(0, Math.Min(100, v.Value)) / 100f : 0f, Th.Accent, Th.Accent2);
-
-            string cap = v.HasValue ? caption : "Non mesuré · " + caption;
-            Gx.TextBox(g, cap, F.Small, Th.Ink3, new RectangleF(x, r.Y + D(128), w, r.Bottom - D(10) - (r.Y + D(128))), true, StringTrimming.EllipsisWord, StringAlignment.Near);
+            else Gx.TextBox(g, caption, F.Small, Th.Ink3, new RectangleF(x, r.Y + D(142) - sh / 2f, w, sh + D(2)), false, StringTrimming.EllipsisCharacter, StringAlignment.Near);
         }
 
         // Distance du haut de la ligne à la ligne de base, en pixels.
@@ -1045,20 +1325,22 @@ namespace PCScope
         void PaintFail(Graphics g, RectangleF area)
         {
             float bh = D(40);
-            float tx0 = area.X + D(22) + D(44) + D(16);
-            float msgW = area.Right - D(22) - tx0;
-            SizeF ms = Gx.MeasureBox(g, failMessage, F.Body, msgW);
-            float maxH = area.Height - bh - D(24) - D(80);
-            float msgH = Math.Min(maxH, ms.Height + D(4));
-            float ch = Math.Max(D(120), D(70) + msgH + D(22));
-            RectangleF cr = new RectangleF(area.X, area.Y, area.Width, ch);
+            float tx0 = area.X + D(20) + D(44) + D(16);
+            float msgW = area.Right - D(20) - tx0;
+            SizeF ms = Gx.MeasureBox(g, failMessage, F.Sub, msgW);
+            float maxH = area.Height - bh - D(32) - D(70);
+            float msgH = Math.Min(maxH, ms.Height + D(2));
+            float ch = Math.Max(D(84), D(52) + msgH + D(20));
+            float free = area.Height - bh - D(16);
+            float top = area.Y + Math.Max(0f, (free - ch) / 2f - D(16));   // un peu au-dessus du centre : centre optique
+            RectangleF cr = new RectangleF(area.X, top, area.Width, ch);
             Gx.CardTinted(g, cr, S, Th.Warn, 0.10f, 0.45f, LinearGradientMode.Horizontal);
-            RectangleF sq = new RectangleF(cr.X + D(22), cr.Y + D(24), D(44), D(44));
+            RectangleF sq = new RectangleF(cr.X + D(20), cr.Y + D(20), D(44), D(44));
             Gx.StatusSquare(g, sq, S, "warn");
-            Gx.TextAt(g, "L'analyse s'est arrêtée", F.Verdict, Th.Warn, tx0, cr.Y + D(38));
-            Gx.TextBox(g, failMessage, F.Body, Th.Ink2, new RectangleF(tx0, cr.Y + D(62), msgW, msgH), true, StringTrimming.EllipsisWord, StringAlignment.Near);
+            Gx.TextAt(g, "L'analyse s'est arrêtée", F.Verdict, Th.Warn, tx0, cr.Y + D(33));
+            Gx.TextBox(g, failMessage, F.Sub, Th.Ink2, new RectangleF(tx0, cr.Y + D(50), msgW, msgH), true, StringTrimming.EllipsisWord, StringAlignment.Near);
 
-            float wClose = Math.Max(D(120), Gx.Measure(g, btnClose.Text, F.Button).Width + D(40));
+            float wClose = Math.Max(D(120), Gx.MeasurePlus(g, btnClose.Text, F.Button).Width + D(40));
             btnClose.R = new RectangleF(area.Right - wClose, area.Bottom - bh, wClose, bh);
         }
     }
@@ -1071,6 +1353,7 @@ namespace PCScope
         readonly Fonts F;
         readonly Btn ok = new Btn(), alt = new Btn();
         float msgH;
+        Size canvas;
 
         public AskDialog(float scale, string title, string message, Icon icon) : this(scale, title, message, icon, "Continuer", null) { }
 
@@ -1105,11 +1388,12 @@ namespace PCScope
             {
                 g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
                 msgH = Gx.MeasureBox(g, this.message, F.Body, w - 2 * pad).Height;
-                okW = Math.Max(140 * S, Gx.Measure(g, ok.Text, F.Button).Width + 40 * S);
-                if (alt.Visible) altW = Math.Max(120 * S, Gx.Measure(g, alt.Text, F.Button).Width + 40 * S);
+                okW = Math.Max(140 * S, Gx.MeasurePlus(g, ok.Text, F.Button).Width + 40 * S);
+                if (alt.Visible) altW = Math.Max(120 * S, Gx.MeasurePlus(g, alt.Text, F.Button).Width + 40 * S);
             }
             float h = pad + 30 * S + 12 * S + msgH + 26 * S + 40 * S + pad;
-            ClientSize = new Size((int)Math.Ceiling(w), (int)Math.Ceiling(h));
+            canvas = new Size((int)Math.Ceiling(w), (int)Math.Ceiling(h));
+            ClientSize = canvas;
             ok.R = new RectangleF(w - pad - okW, h - pad - 40 * S, okW, 40 * S);
             if (alt.Visible) alt.R = new RectangleF(ok.R.X - 10 * S - altW, ok.R.Y, altW, 40 * S);
         }
@@ -1120,12 +1404,15 @@ namespace PCScope
 
         protected override void OnPaintBackground(PaintEventArgs e) { }
 
-        protected override void OnPaint(PaintEventArgs e)
+        protected override void OnPaint(PaintEventArgs e) { PaintAll(e.Graphics); }
+
+        internal Size Canvas { get { return canvas; } }
+
+        internal void PaintAll(Graphics g)
         {
-            Graphics g = e.Graphics;
             Gx.Quality(g);
-            Gx.Background(g, ClientRectangle);
-            float pad = 24 * S, w = ClientSize.Width;
+            Gx.Background(g, new Rectangle(0, 0, canvas.Width, canvas.Height));
+            float pad = 24 * S, w = canvas.Width;
             Gx.TextAt(g, title, F.AskTitle, Th.Ink, pad, pad + 15 * S);
             Gx.TextBox(g, message, F.Body, Th.Ink2, new RectangleF(pad, pad + 42 * S, w - 2 * pad, msgH + 4 * S), true, StringTrimming.EllipsisWord, StringAlignment.Near);
             ok.Draw(g, S, F.Button);
@@ -1314,6 +1601,144 @@ namespace PCScope
             catch
             {
                 using (Bitmap b = Render(32)) return Icon.FromHandle(b.GetHicon());
+            }
+        }
+    }
+    // ---------------------------------------------------------------- Captures d'écran de contrôle (développement)
+    // Ui.Snapshot(dossier) dessine la fenêtre hors écran dans chacun de ses états, à 100, 125, 150 et 200 %,
+    // et enregistre des PNG. Toutes les valeurs ci-dessous sont FICTIVES (exemples pour la mise en page).
+    public static class Ui
+    {
+        public static void Snapshot(string dir)
+        {
+            Exception err = null;
+            System.Threading.Thread t = new System.Threading.Thread(delegate ()
+            {
+                try { SnapshotAll(dir); } catch (Exception ex) { err = ex; }
+            });
+            t.SetApartmentState(System.Threading.ApartmentState.STA);
+            t.Start();
+            t.Join();
+            if (err != null) throw new InvalidOperationException("Ui.Snapshot : " + err.Message, err);
+        }
+
+        static readonly float[] Scales = { 1f, 1.25f, 1.5f, 2f };
+
+        // Chemin de rapport FICTIF (aucune vraie machine).
+        const string FakeReport = @"E:\PCScope TRUST\rapports\PCScope_EXEMPLE-Latitude-5420_EXEMPLE-0000_2026-11-28_1432.html";
+
+        static void SnapshotAll(string dir)
+        {
+            NativeUi.EnsureDpiAware();
+            Directory.CreateDirectory(dir);
+            foreach (float sc in Scales)
+            {
+                string suf = "_" + ((int)Math.Round(sc * 100)).ToString(CultureInfo.InvariantCulture) + ".png";
+
+                Save(dir, "01-start" + suf, sc, true, delegate (ProgressForm f)
+                {
+                    f.SetStep(1, null); f.SetProgress(-1);
+                });
+
+                Save(dir, "02-mid" + suf, sc, true, delegate (ProgressForm f)
+                {
+                    for (int i = 1; i <= 5; i++) { f.SetStep(i, null); f.Say("exemple"); f.SetProgress(100); }
+                    f.SetStep(6, null);
+                    f.Say("Exemple fictif : Windows 11 Professionnel · activé par licence numérique");
+                    f.SetProgress(40);
+                });
+
+                Save(dir, "03-incomplete" + suf, sc, true, delegate (ProgressForm f)
+                {
+                    f.SetStep(1, null); f.SetProgress(100);
+                    f.SetStep(2, null); f.SetProgress(100);
+                    f.SetStep(3, null); f.Say("Étape incomplète : une mesure n'a pas pu être lue (détail dans le rapport)."); f.SetProgress(100);
+                    f.SetStep(4, null); f.Say("Exemple fictif : Intel Core i5-1145G7 · 4 cœurs · 16 Go DDR4 (1 emplacement libre)"); f.SetProgress(-1);
+                });
+
+                SaveAsk(dir, "04-ask" + suf, sc);
+
+                Save(dir, "05-done-warn" + suf, sc, true, delegate (ProgressForm f)
+                {
+                    f.Done("À négocier", "warn", 25, 36, FakeReport, new string[] {
+                        "Batterie|à 59 % de sa capacité d'origine|batterie neuve à prévoir",
+                        "Chauffe|92 °C en charge, le processeur ralentit|nettoyage + pâte thermique",
+                        "Windows 11 Professionnel|non activé|licence à fournir" });
+                });
+
+                Save(dir, "06-done-ok" + suf, sc, true, delegate (ProgressForm f)
+                {
+                    f.Done("Bon état", "ok", 8, 72, FakeReport);
+                });
+
+                Save(dir, "07-done-bad" + suf, sc, true, delegate (ProgressForm f)
+                {
+                    f.SetStep(3, null); f.Say("Étape incomplète : exemple"); f.SetProgress(100);
+                    f.Done("Risque élevé", "bad", 61, 22, FakeReport, new string[] {
+                        "Disque|signale des erreurs ou est en fin de vie|disque à remplacer",
+                        "Batterie|à 41 % de sa capacité d'origine|batterie neuve à prévoir",
+                        "Chauffe|97 °C en charge, le processeur ralentit|nettoyage + pâte thermique",
+                        "Windows|activé par un serveur KMS|souvent un activateur pirate",
+                        "Mémoire|seulement 4 Go|pas d'emplacement libre" });
+                });
+
+                Save(dir, "08-fail" + suf, sc, true, delegate (ProgressForm f)
+                {
+                    f.SetStep(1, null); f.SetProgress(100); f.SetStep(2, null);
+                    f.Fail("Le rapport n'a pas pu être créé. Copiez PCScope TRUST dans un dossier où l'on peut écrire (clé USB non protégée, Documents), puis relancez l'analyse.");
+                });
+
+                Save(dir, "09-no-admin" + suf, sc, false, delegate (ProgressForm f)
+                {
+                    f.SetStep(1, null); f.SetProgress(100);
+                    f.SetStep(2, null); f.SetProgress(100);
+                    f.SetStep(3, null); f.Say("Mesure de la vitesse de lecture (environ 15 s)…"); f.SetProgress(70);
+                });
+
+                Save(dir, "10-done-battery" + suf, sc, true, delegate (ProgressForm f)
+                {
+                    f.Done("À négocier", "warn", 41, 22, FakeReport, new string[] {
+                        "Batterie|à 71 % de sa capacité d'origine|batterie neuve à prévoir" }, true);
+                });
+            }
+        }
+
+        delegate void Setup(ProgressForm f);
+
+        static void Save(string dir, string name, float scale, bool admin, Setup setup)
+        {
+            using (ProgressForm f = new ProgressForm(Program.Version, admin))
+            {
+                f.SnapScale(scale);
+                setup(f);
+                f.SnapProgressNow();
+                using (Bitmap b = f.SnapRender()) b.Save(Path.Combine(dir, name), ImageFormat.Png);
+            }
+        }
+
+        // Même texte que Program.RunAll ; la fenêtre principale est dessinée derrière, assombrie.
+        static void SaveAsk(string dir, string name, float scale)
+        {
+            using (ProgressForm f = new ProgressForm(Program.Version, true))
+            {
+                f.SnapScale(scale);
+                f.SetStep(1, null); f.SetProgress(-1);
+                f.SnapProgressNow();
+                using (AskDialog d = new AskDialog(f.SnapS, "Branchez le chargeur", Program.ChargerMessage, null))
+                using (Bitmap back = f.SnapRender())
+                using (Graphics g = Graphics.FromImage(back))
+                {
+                    using (SolidBrush dim = new SolidBrush(Color.FromArgb(130, 0, 0, 0))) g.FillRectangle(dim, 0, 0, back.Width, back.Height);
+                    Size ds = d.Canvas;
+                    using (Bitmap db = new Bitmap(ds.Width, ds.Height, PixelFormat.Format24bppRgb))
+                    {
+                        using (Graphics dg = Graphics.FromImage(db)) d.PaintAll(dg);
+                        int x = (back.Width - ds.Width) / 2, y = (back.Height - ds.Height) / 2;
+                        g.DrawImageUnscaled(db, x, y);
+                        using (Pen p = new Pen(Th.Line, 1f)) g.DrawRectangle(p, x - 1, y - 1, ds.Width + 1, ds.Height + 1);
+                    }
+                    back.Save(Path.Combine(dir, name), ImageFormat.Png);
+                }
             }
         }
     }

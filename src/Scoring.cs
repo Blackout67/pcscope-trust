@@ -1,5 +1,5 @@
 ﻿// PCScope TRUST — étape 9 : scores, verdicts, points à négocier, contrôles, verdict global.
-// Portage fidèle de app/pcscope.ps1 (section « 9. Scores et verdict »).
+// Portage fidèle de app/pcscope.ps1 (version 0.1, dans l'historique git) (section « 9. Scores et verdict »).
 // Les règles de null de PowerShell sont reproduites : ($null -ge 80) est faux, ($null -lt 80) est VRAI,
 // ($null -gt 0) est faux, et « if ($x) » est faux pour null ET pour 0.
 using System;
@@ -37,19 +37,27 @@ namespace PCScope
                 // PS : ($null -gt 0) est faux ; ($main.health -and ...) est faux pour une chaîne vide.
                 // Écart voulu avec le PS : un état « Unknown » (contrôleur RAID, état non fourni) n'est PAS une panne ;
                 // seule une alerte réelle (Warning / Unhealthy) force l'usure du disque à 85.
-                bool alarm = (c.DiskCritical != null && c.DiskCritical.Value > 0)
+                // NVMe « Critical Warning » : bit 1 (0x02) = température trop haute EN CE MOMENT (temporaire, pas de l'usure) ;
+                // seuls les bits réserve (0x01), fiabilité (0x04), lecture seule (0x08), sauvegarde (0x10) et
+                // mémoire persistante (0x20) comptent comme une alerte.
+                bool alarm = (c.DiskCritical != null && (c.DiskCritical.Value & 0x3D) != 0)
                           || (c.DiskMediaErrors != null && c.DiskMediaErrors.Value > 0)
                           || HealthAlarm(c.DiskHealth);
                 if (alarm) uDisk = Math.Max(uDisk != null ? uDisk.Value : 0, 85);
             }
 
             double? maxT = c.HeatMax, idle = c.HeatIdle, sustained = c.HeatSustained;
-            bool sensorStatic = c.SensorStatic, throttle = c.Throttle;
+            bool sensorStatic = c.SensorStatic;
+            // Sur batterie, Windows garde souvent le processeur sous sa fréquence de base : ce ralentissement
+            // ne prouve pas une chauffe. Il n'est alors compté ni dans l'usure ni dans les points à négocier.
+            bool onBattery = c.HasBattery && !c.OnAC;
+            bool throttle = c.Throttle && !onBattery;
+            bool tempOk = Truthy(maxT) && !sensorStatic;
             double? uHeat = null;
             if (Truthy(maxT) || sustained != null)
             {
                 double h = 0;
-                if (Truthy(maxT) && !sensorStatic)
+                if (tempOk)
                 {
                     if (maxT.Value >= 95) h += 45; else if (maxT.Value >= 90) h += 30; else if (maxT.Value >= 85) h += 15;
                 }
@@ -57,6 +65,9 @@ namespace PCScope
                 if (Truthy(idle) && !sensorStatic && idle.Value >= 60) h += 15;
                 uHeat = Clamp(h);
             }
+            // Ralentissement sur batterie sans température fiable : la chauffe n'est pas mesurable (jamais « Normale » à tort).
+            bool heatBatteryOnly = onBattery && c.Throttle && !tempOk;
+            if (heatBatteryOnly) uHeat = null;
 
             // PS : if ($ageYears) → un âge de 0,0 an donne null.
             double? uAge = Truthy(c.AgeYears) ? Clamp(c.AgeYears.Value / 7 * 100) : (double?)null;
@@ -90,10 +101,13 @@ namespace PCScope
             if (!main) ver["disk"] = V("na", "Non détecté");
             else if (Ge(uDisk, 80)) ver["disk"] = V("bad", "À remplacer");
             else if (Ge(uDisk, 30)) ver["disk"] = V("warn", "Usé");
+            // Usure non lue (sans droits administrateur, par exemple) mais état SMART lu et bon : on le dit.
+            else if (uDisk == null && Eq(c.DiskHealth, "Healthy")) ver["disk"] = V("ok", "SMART bon");
             else if (uDisk == null) ver["disk"] = V("na", "Non mesuré");
             else ver["disk"] = V("ok", "Bon état");
 
-            if (uHeat == null) ver["heat"] = V("na", "Non mesurée");
+            if (heatBatteryOnly) ver["heat"] = V("na", "Non mesurée sur batterie");
+            else if (uHeat == null) ver["heat"] = V("na", "Non mesurée");
             else if (uHeat.Value >= 60) ver["heat"] = V("bad", "Surchauffe");
             else if (uHeat.Value >= 25) ver["heat"] = V("warn", "Chauffe");
             else ver["heat"] = V("ok", "Normale");
@@ -108,7 +122,10 @@ namespace PCScope
 
             ver["gpu"] = Ge(pGpu, 40) ? V("ok", "Jeux possibles") : V("ok", "Intégrée");
 
+            // PC fixe (boîtier, ou ni batterie ni information de boîtier) : Wi-Fi et webcam dépendent du modèle.
+            bool desktop = c.Portable == false || (c.Portable == null && !c.BatPresent && !c.HasBattery);
             if (c.WifiCount != 0 && c.CamCount != 0) ver["io"] = V("ok", "Détectés");
+            else if (desktop) ver["io"] = V("na", "Selon le modèle");
             else if (c.WifiCount != 0) ver["io"] = V("warn", "Webcam absente");
             else ver["io"] = V("warn", "Wi-Fi absent");
 
@@ -125,6 +142,10 @@ namespace PCScope
             else if (c.WinKms) ver["windows"] = V("warn", "Activation douteuse");
             else ver["windows"] = V("ok", "Activé");
 
+            // Propriété : géré par une entreprise (Intune / Autopilot) = bad ; relié à un domaine ou à Entra ID = warn.
+            if (c.OwnerLevel == "ok" || c.OwnerLevel == "warn" || c.OwnerLevel == "bad") ver["owner"] = V(c.OwnerLevel, c.OwnerText ?? "");
+            else ver["owner"] = V("na", "Non vérifié");
+
             c.R["verdicts"] = ver;
 
             // ---------- Points à négocier ----------
@@ -137,13 +158,15 @@ namespace PCScope
             if (diskS == "bad")
                 neg.Add(N("bad", "Disque", "signale des erreurs ou est en fin de vie", "disque à remplacer"));
             else if (diskS == "warn")
-                // PS : un null s'affiche comme une chaîne vide dans "$(...)". Reproduit tel quel :
-                // usure absente (score tiré des heures) → « " % de durée de vie consommée" ».
-                neg.Add(N("warn", "Disque",
-                    Truthy(c.DiskWrittenTB)
-                        ? F(c.DiskWrittenTB) + " To écrits, " + F(c.DiskHours) + " heures"
-                        : F(c.DiskWear) + " % de durée de vie consommée",
-                    "usage intensif"));
+            {
+                // Usure non fournie (disque dur, SSD SATA sans compteur) : score tiré des heures, on cite les heures.
+                string dt;
+                if (Truthy(c.DiskWrittenTB)) dt = F(c.DiskWrittenTB) + " To écrits" + (Truthy(c.DiskHours) ? ", " + F(c.DiskHours) + " heures" : "");
+                else if (c.DiskWear != null) dt = F(c.DiskWear) + " % de durée de vie consommée";
+                else if (Truthy(c.DiskHours)) dt = F(c.DiskHours) + " heures de fonctionnement";
+                else dt = "usure avancée";
+                neg.Add(N("warn", "Disque", dt, "usage intensif"));
+            }
 
             string heatS = S(ver, "heat");
             if (throttle)
@@ -152,6 +175,15 @@ namespace PCScope
                     "nettoyage + pâte thermique"));
             else if (heatS != "ok" && heatS != "na")
                 neg.Add(N("warn", "Chauffe", F(maxT) + " °C en charge", "ventilation à nettoyer"));
+
+            string ownerS = S(ver, "owner");
+            // En tête de liste : c'est le point qui peut rendre la machine inutilisable.
+            if (ownerS == "bad")
+                neg.Insert(0, N("bad", "PC géré par une entreprise", "se bloque après une réinitialisation",
+                    "à retirer de la gestion avant l'achat"));
+            else if (ownerS == "warn")
+                neg.Add(N("warn", "PC relié à une entreprise", "domaine ou compte professionnel",
+                    "à délier avant l'achat"));
 
             if (licUnknown) { }   // activation non vérifiée : aucun point à négocier inventé
             else if (!c.WinActivated)
@@ -171,7 +203,8 @@ namespace PCScope
             // ---------- Contrôles réalisés ----------
             string[] names = {
                 "Santé batterie", "Cycles batterie", "État SMART du disque", "Usure du disque", "Vitesse du disque",
-                "Température processeur", "Ralentissement à chaud", "Test processeur", "Test mémoire", "Licence Windows", "Numéros de série"
+                "Température (sonde Windows)", "Ralentissement à chaud", "Test processeur", "Vitesse de la mémoire", "Licence Windows",
+                "Gestion par une entreprise", "Numéros de série"
             };
             bool[] done = {
                 c.BatPresent && c.BatHealth != null,
@@ -184,6 +217,7 @@ namespace PCScope
                 cpuScore != null,
                 memGBs != null,
                 c.LicenseFound,
+                c.OwnerLevel != null,
                 c.Serial != null
             };
             List<object> checks = new List<object>();
@@ -204,7 +238,7 @@ namespace PCScope
                 string s = Convert.ToString(((OrderedDictionary)o)["s"], U.Inv);
                 if (s == "bad") reds++; else if (s == "warn") oranges++;
             }
-            if (diskS == "bad" || Ge(wear, 55)) c.R["verdict"] = U.O("s", "bad", "t", "Risque élevé");
+            if (diskS == "bad" || Ge(wear, 55) || ownerS == "bad") c.R["verdict"] = U.O("s", "bad", "t", "Risque élevé");
             else if (reds > 0 || oranges > 0 || Ge(wear, 25)) c.R["verdict"] = U.O("s", "warn", "t", "À négocier");
             else c.R["verdict"] = U.O("s", "ok", "t", "Bon état");
 

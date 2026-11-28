@@ -5,3 +5,4 @@ Thumbs.db
 desktop.ini
 dist/
 build/
+.claude/

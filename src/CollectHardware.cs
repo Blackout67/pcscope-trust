@@ -1,5 +1,5 @@
 ﻿// PCScope TRUST — étape 4 : processeur, mémoire, carte graphique, écran, réseau et ports.
-// Portage fidèle de l'étape 4 de app/pcscope.ps1 (mêmes clés JSON, mêmes règles).
+// Portage fidèle de l'étape 4 de app/pcscope.ps1 (version 0.1, dans l'historique git) (mêmes clés JSON, mêmes règles).
 using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
@@ -25,8 +25,11 @@ namespace PCScope
 
             OrderedDictionary cpu = c.R["cpu"] as OrderedDictionary;
             OrderedDictionary mem = c.R["memory"] as OrderedDictionary;
-            c.Say(string.Format(CultureInfo.CurrentCulture, "{0} · {1} cœurs · {2} Go {3} ({4} emplacement(s) libre(s))",
-                cpu["name"], cpu["cores"], mem["totalGB"], mem["type"], mem["free"]));
+            double? free = U.Dbl(mem["free"]);
+            string slots = free == null ? "" : free.Value < 1 ? " (aucun emplacement libre)"
+                : free.Value < 2 ? " (1 emplacement libre)" : " (" + free.Value.ToString("0", U.Inv) + " emplacements libres)";
+            c.Say(string.Format(CultureInfo.CurrentCulture, "{0} · {1} cœurs · {2} Go {3}{4}",
+                cpu["name"], cpu["cores"], mem["totalGB"], mem["type"], slots));
         }
 
         static bool M(object s, string pattern) { return s != null && Regex.IsMatch(Convert.ToString(s, U.Inv), pattern, I); }
@@ -179,6 +182,19 @@ namespace PCScope
             return found;
         }
 
+        // Carte graphique à part (et non intégrée au processeur), d'après son nom sans (R)/(TM).
+        // Radeon : intégrée seulement pour les noms des processeurs AMD (« Radeon Graphics », Vega, 780M, 8060S, HD 8610G…) ;
+        // les autres (Radeon 530, R7 M445, HD 8670M, RX…) sont des cartes dédiées.
+        static bool IsDedicated(string raw)
+        {
+            string n = Regex.Replace(raw ?? "", @"\((R|TM)\)", "", I);
+            n = Regex.Replace(n, @"\s+", " ").Trim();
+            if (M(n, "NVIDIA|GeForce|RTX|GTX|Quadro")) return !M(n, "Graphics$");
+            if (M(n, @"\bArc (Pro )?[AB]\d")) return true;
+            if (M(n, "Radeon")) return M(n, @"Radeon (Pro|RX)\b") || !M(n, @"Graphics$|Vega|\b\d{3}M\b|\b\d{4}G\b|\b80[56]0S\b");
+            return false;
+        }
+
         static List<OrderedDictionary> Gpus(Ctx c)
         {
             List<OrderedDictionary> gpus = new List<OrderedDictionary>();
@@ -195,7 +211,7 @@ namespace PCScope
                     double? ar = U.Dbl(U.P(vc, "AdapterRAM"));
                     if (ar != null && ar.Value > 0) vram = U.Num(ar.Value / GB, 1);
                 }
-                bool dedicated = M(raw, "NVIDIA|GeForce|RTX|GTX|Radeon RX|Arc A|Arc B") && !M(raw, "Graphics$");
+                bool dedicated = IsDedicated(raw);
 
                 gpus.Add(U.O(
                     "name", U.Clean(raw),

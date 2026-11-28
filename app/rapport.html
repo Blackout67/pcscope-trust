@@ -6,27 +6,37 @@
 <title>PCScope TRUST — rapport</title>
 <style>
 .dark{
-  --bg1:#0B1A33;--bg2:#050D1A;--card:#0E1E36;--card2:#13284A;--ink:#EEF3F9;--ink2:#A9B6C8;--ink3:#7D8CA3;--line:#1C3150;
-  --accent:#3D9BFF;--accent2:#00D4E8;--track:#18294A;--ok:#2BD184;--warn:#F5A623;--bad:#F25555;
+  --bg1:#0B1A33;--bg2:#050D1A;--card:#0E1E36;--card2:#13284A;--ink:#EEF3F9;--ink2:#A9B6C8;--ink3:#8494AA;--line:#1C3150;
+  --accent:#3D9BFF;--accent2:#00D4E8;--btn:#1F6ED4;--okFill:#17844F;--track:#18294A;--ok:#2BD184;--warn:#F5A623;--bad:#F25555;
   --shadow:0 1px 0 rgba(255,255,255,.05) inset,0 1px 2px rgba(0,0,0,.45),0 10px 28px -8px rgba(0,0,0,.6);
+  color-scheme:dark;
 }
 .light{
-  --bg1:#EAF1FB;--bg2:#F5F7FA;--card:#FFFFFF;--card2:#F3F6FA;--ink:#0B1626;--ink2:#4A586B;--ink3:#748196;--line:#E3E8EF;
-  --accent:#0868D8;--accent2:#0AA5BA;--track:#E7ECF2;--ok:#14864F;--warn:#B86E00;--bad:#C62828;
+  --bg1:#EAF1FB;--bg2:#F5F7FA;--card:#FFFFFF;--card2:#F3F6FA;--ink:#0B1626;--ink2:#45536A;--ink3:#626E84;--line:#E3E8EF;
+  --accent:#0868D8;--accent2:#0AA5BA;--btn:#0868D8;--okFill:#14864F;--track:#E7ECF2;--ok:#14864F;--warn:#A15F00;--bad:#C62828;
   --shadow:0 1px 2px rgba(16,24,40,.06),0 8px 24px -6px rgba(16,24,40,.12);
+  color-scheme:light;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{min-height:100%}
 body{font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;font-size:14.5px;line-height:1.5;color:var(--ink);
   background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 380px) no-repeat,var(--bg2);-webkit-font-smoothing:antialiased}
+body.noscroll{overflow:hidden}
 .num{font-variant-numeric:tabular-nums}
 .mono{font-family:"Cascadia Mono",Consolas,monospace;font-size:12.5px}
-.D{font-family:"Segoe UI Variable Display","Segoe UI",sans-serif}
 .wrap{max-width:880px;margin:0 auto;padding:0 26px 40px}
 .ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}.na{color:var(--ink3)}
 a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
 a.card{color:inherit;display:block}
+a.card:hover{text-decoration:none}
 a.card.score{display:flex}
+:focus{outline:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+a.card:focus-visible{outline-offset:3px}
+h2:focus-visible,h1:focus-visible{outline:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.empty{padding:40px 0;color:var(--ink2)}
 
 .bar{display:flex;align-items:center;gap:10px;padding:16px 0}
 .bar .t{font-family:"Segoe UI Variable Display","Segoe UI";font-weight:600;font-size:15px;letter-spacing:-.01em}
@@ -35,11 +45,13 @@ a.card.score{display:flex}
 .bar .sp{flex:1}
 .seg{display:flex;font-size:12.5px;font-weight:500;background:var(--card);box-shadow:var(--shadow);border-radius:8px;padding:3px}
 .seg button{font:inherit;border:0;background:none;padding:4px 12px;border-radius:6px;color:var(--ink2);cursor:pointer}
-.seg button.on{background:linear-gradient(180deg,var(--accent),color-mix(in srgb,var(--accent) 80%,#000));color:#fff}
-.machine{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.seg button.on{background:linear-gradient(180deg,color-mix(in srgb,var(--btn) 88%,#fff),var(--btn));color:#fff}
+.machine{display:flex;justify-content:space-between;align-items:baseline;gap:4px 16px;flex-wrap:wrap;margin-bottom:18px}
 .machine h1{font-family:"Segoe UI Variable Display","Segoe UI";font-size:23px;font-weight:600;letter-spacing:-.015em}
 .machine span{font-size:12.5px;color:var(--ink3)}
 .alert{font-size:13px;color:var(--warn);background:color-mix(in srgb,var(--warn) 10%,var(--card));border-radius:10px;padding:10px 14px;margin-bottom:14px}
+.incomplete{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--ink2);background:var(--card2);border-radius:10px;padding:10px 14px;margin-bottom:14px}
+.incomplete svg{color:var(--ink3);flex:none;margin-top:2px}
 
 .card{background:var(--card);border-radius:12px;box-shadow:var(--shadow);padding:18px 20px}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
@@ -48,7 +60,8 @@ a.card.score{display:flex}
 @media (max-width:760px){.g2,.g3{grid-template-columns:1fr}.g4{grid-template-columns:1fr 1fr}}
 
 .score{display:flex;gap:18px;align-items:center;cursor:pointer}
-.score.u{background:linear-gradient(150deg,color-mix(in srgb,var(--warn) 13%,var(--card)) 0%,var(--card) 55%)}
+.score.u{--lv:var(--ink3);background:linear-gradient(150deg,color-mix(in srgb,var(--lv) 12%,var(--card)) 0%,var(--card) 55%)}
+.score.u.t-ok{--lv:var(--ok)}.score.u.t-warn{--lv:var(--warn)}.score.u.t-bad{--lv:var(--bad)}
 .score.p{background:linear-gradient(150deg,color-mix(in srgb,var(--accent) 14%,var(--card)) 0%,var(--card) 55%)}
 .score .lbl{font-size:13px;font-weight:500;color:var(--ink2)}
 .score .val{font-family:"Segoe UI Variable Display","Segoe UI";font-size:42px;font-weight:600;line-height:1.05;letter-spacing:-.03em}
@@ -59,6 +72,7 @@ a.card.score{display:flex}
 .uses i{font-style:normal;font-weight:700;margin-right:3px}
 
 .verdict{margin-bottom:14px}
+.card.verdict{color:var(--ink)}
 .verdict.warn{background:linear-gradient(100deg,color-mix(in srgb,var(--warn) 10%,var(--card)) 0%,var(--card) 45%)}
 .verdict.bad{background:linear-gradient(100deg,color-mix(in srgb,var(--bad) 10%,var(--card)) 0%,var(--card) 45%)}
 .verdict.ok{background:linear-gradient(100deg,color-mix(in srgb,var(--ok) 10%,var(--card)) 0%,var(--card) 45%)}
@@ -67,10 +81,11 @@ a.card.score{display:flex}
 .vbadge.warn{background:linear-gradient(160deg,#F7B84B,#C97A00)}
 .vbadge.bad{background:linear-gradient(160deg,#F57373,#C62828)}
 .vbadge.ok{background:linear-gradient(160deg,#45D894,#14864F)}
+.vbadge.na{background:linear-gradient(160deg,#A3AEBF,#66738A)}
 .vt{font-family:"Segoe UI Variable Display","Segoe UI";font-size:18px;font-weight:600;letter-spacing:-.01em}
 .vs{font-size:13px;color:var(--ink2)}
 .neg{list-style:none;margin-top:14px;counter-reset:n}
-.neg li{counter-increment:n;display:grid;grid-template-columns:22px 1fr auto;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:13.5px}
+.neg li{counter-increment:n;display:grid;grid-template-columns:22px 1fr auto;gap:2px 10px;padding:9px 0;border-top:1px solid var(--line);font-size:13.5px}
 .neg li::before{content:counter(n);color:var(--ink3);font-variant-numeric:tabular-nums}
 .neg li em{font-style:normal;color:var(--ink3);font-size:12.5px;text-align:right}
 .neg li b{font-weight:600}
@@ -91,30 +106,36 @@ a.card.score{display:flex}
 .b6{height:6px;border-radius:3px;background:var(--track);overflow:hidden}
 .b6 i{display:block;height:100%;border-radius:3px}
 .b6 i.p{background:linear-gradient(90deg,var(--accent),var(--accent2))}
-.b6 i.u{background:linear-gradient(90deg,var(--ok),var(--warn) 55%,var(--bad))}
+.b6 i.u{--lv:var(--ok);background:linear-gradient(90deg,color-mix(in srgb,var(--lv) 72%,var(--card)),var(--lv))}
+.b6 i.u.t-warn{--lv:var(--warn)}.b6 i.u.t-bad{--lv:var(--bad)}
 .mini .card{padding:13px 16px;cursor:pointer}
 .mini .n{font-size:12.5px;color:var(--ink3)}
 .mini .v{font-weight:600;font-size:14px}
 .mini .s{font-size:12.5px;margin-top:2px}
 .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px;background:currentColor}
 .foot{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
-.btn{font:inherit;font-size:13px;font-weight:500;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08);cursor:pointer}
-.btn.fill{border:0;color:#fff;background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 88%,#fff),var(--accent))}
+.btn{font:inherit;font-size:13px;font-weight:500;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08);cursor:pointer;display:inline-block}
+.btn:hover{text-decoration:none;background:var(--card2)}
+.btn.fill{border:0;color:#fff;background:linear-gradient(180deg,color-mix(in srgb,var(--btn) 88%,#fff),var(--btn))}
+.btn.fill:hover{background:var(--btn)}
+.btn:disabled{opacity:.55;cursor:default}
 .privacy{font-size:12px;color:var(--ink3);margin-top:22px;text-align:center}
 
 /* Détail */
 .view{display:none}.view.on{display:block}
 .crumb{font-size:13px;color:var(--ink3);margin-bottom:14px}
 .crumb a{font-weight:500}
+.crumb h2{display:inline;font:inherit;color:inherit}
 .hero{margin-bottom:14px}
-.hero .big{font-family:"Segoe UI Variable Display","Segoe UI";font-size:54px;font-weight:600;letter-spacing:-.03em;line-height:1}
+.hero .big{font-family:"Segoe UI Variable Display","Segoe UI";font-size:54px;font-weight:600;letter-spacing:-.03em;line-height:1;word-break:break-all}
 .hero .big small{font-size:18px;color:var(--ink3);font-weight:400;letter-spacing:0;margin-left:4px}
 .hero .cap{color:var(--ink2);margin-top:6px}
-.facts{display:grid;grid-template-columns:1fr auto;font-size:13.5px}
+.facts{display:grid;grid-template-columns:minmax(0,1fr) auto;font-size:13.5px}
 .facts>div{padding:8px 0;border-top:1px solid var(--line)}
 .facts>div:nth-child(-n+2){border-top:0}
 .facts .k{color:var(--ink2);padding-right:16px}
-.facts .v{text-align:right;font-weight:600;word-break:break-word}
+.facts .v{text-align:right;font-weight:600;word-break:break-word;max-width:520px}
+@media (max-width:520px){.facts .v{max-width:200px}}
 .note{font-size:13px;color:var(--ink2);margin-top:12px}
 .rows .r{display:grid;grid-template-columns:110px 1fr 44px 36px;gap:12px;align-items:center;padding:9px 0;font-size:13.5px;border-top:1px solid var(--line)}
 .rows .r:first-child{border-top:0}
@@ -125,26 +146,108 @@ a.card.score{display:flex}
 .temps div{background:var(--card2);border-radius:9px;padding:10px 12px}
 .temps small{display:block;font-size:12px;color:var(--ink3)}
 .temps b{font-family:"Segoe UI Variable Display","Segoe UI";font-size:22px;font-weight:600;letter-spacing:-.02em}
+.temps em{display:block;font-style:normal;font-size:11.5px;color:var(--ink3)}
 .spark{width:100%;height:70px;display:block;margin-top:6px}
-.pager{display:flex;justify-content:space-between;margin-top:16px;font-size:13px}
+.axis{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink3);margin-top:2px}
+.pager{display:flex;justify-content:space-between;gap:10px;margin-top:16px;font-size:13px}
 .chk{list-style:none;font-size:13.5px}
-.chk li{padding:7px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between}
+.chk li{padding:7px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px}
 .chk li:first-child{border-top:0}
 .stack>*+*{margin-top:14px}
+.mb{margin-bottom:14px}
+.mt{margin-top:14px}
 h3{font-size:14px;font-weight:600;margin-bottom:8px}
+details{margin-top:10px;font-size:12.5px;color:var(--ink2)}
+summary{cursor:pointer;color:var(--accent);font-weight:500}
+details ul{list-style:none;margin-top:6px}
+details li{padding:4px 0;word-break:break-word}
 
-@media print{
-  body{background:#fff}
-  .seg,.foot,.pager,.crumb{display:none!important}
-  .view{display:block!important;break-inside:avoid-page}
-  .view+.view{margin-top:24px}
-  .card{box-shadow:none;border:1px solid #E3E8EF}
+/* Téléphone (placé après les règles qu'il remplace) */
+@media (max-width:520px){
+  .wrap{padding:0 16px 32px}
+  .card{padding:16px}
+  .neg li{grid-template-columns:22px 1fr}
+  .neg li em{grid-column:2;text-align:left}
+  .hero .big{font-size:46px}
+  .score{gap:14px}
+  .score .val{font-size:36px}
+  .rows .r{grid-template-columns:88px 1fr 36px 30px;gap:8px}
+  .temps b{font-size:19px}
+}
+
+/* Outils de test (écran, clavier) */
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:620px){.tools{grid-template-columns:1fr}}
+.tool{background:var(--card2);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.tool p{font-size:13px;color:var(--ink2);flex:1}
+.tool b{font-size:13.5px}
+.kb{margin-top:14px}
+.kb-status{display:flex;justify-content:space-between;align-items:center;gap:8px 12px;flex-wrap:wrap;font-size:13px;color:var(--ink2);margin:10px 0}
+.kb-status .acts{display:flex;gap:8px}
+.kb-scroll{overflow-x:auto;padding:2px 2px 6px}
+.kb-grid{min-width:640px;display:flex;flex-direction:column;gap:4px}
+.kb-row{display:flex;gap:4px}
+.kc{flex:1 1 0;min-width:0;height:34px;border-radius:6px;background:var(--card2);box-shadow:0 1px 0 var(--line),0 1px 2px rgba(0,0,0,.12);display:flex;align-items:center;justify-content:center;
+  font-size:11.5px;color:var(--ink2);position:relative;white-space:nowrap;overflow:hidden;user-select:none;-webkit-user-select:none}
+.kb-row.sm .kc{height:26px;font-size:10.5px}
+.kc.hit{background:linear-gradient(180deg,color-mix(in srgb,var(--okFill) 86%,#fff),var(--okFill));color:#fff;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.kc.hit::after{content:"";position:absolute;top:4px;right:4px;width:5px;height:5px;border-radius:50%;background:#fff}
+.kb-extra{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.kb-extra .kc{flex:0 0 auto;padding:0 9px;min-width:44px;height:28px;font-size:11px}
+.kb h3{margin:14px 0 6px;font-size:12.5px;font-weight:500;color:var(--ink3)}
+
+.scr{position:fixed;top:0;right:0;bottom:0;left:0;z-index:100;cursor:none;background:#fff}
+.scr[hidden]{display:none}
+.scr-tip{position:absolute;left:50%;bottom:32px;transform:translateX(-50%);width:calc(100% - 32px);max-width:520px;background:#1A2230;color:#F2F5F9;border-radius:12px;padding:12px 18px;
+  font-size:14px;line-height:1.45;text-align:center;box-shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px -8px rgba(0,0,0,.5);transition:opacity .4s ease}
+.scr-tip.off{opacity:0}
+.scr-tip b{display:block;margin-bottom:2px}
+.scr-tip .scr-n{display:block;margin-top:6px;color:#B9C3D1;font-variant-numeric:tabular-nums}
+.scr-tip.short{width:auto;padding:8px 14px}
+.scr-tip.short b,.scr-tip.short .scr-help{display:none}
+.scr-tip.short .scr-n{margin-top:0}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
   .comp:hover{transform:none}
+}
+
+@page{margin:14mm 12mm}
+@media print{
+  .dark,.light{
+    --bg1:#fff;--bg2:#fff;--card:#fff;--card2:#F3F6FA;--ink:#0B1626;--ink2:#45536A;--ink3:#626E84;--line:#E3E8EF;
+    --accent:#0868D8;--accent2:#0AA5BA;--btn:#0868D8;--okFill:#14864F;--track:#E7ECF2;--ok:#14864F;--warn:#A15F00;--bad:#C62828;--shadow:none;color-scheme:light;
+  }
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{background:#fff!important;font-size:12.5px}
+  .wrap{max-width:none;padding:0}
+  .bar{padding:0 0 10px}
+  .seg,.foot,.pager,.crumb a,.crumb .sep,.tools-card,.scr,.noprint{display:none!important}
+  .view{display:block!important}
+  .view+.view{margin-top:20px}
+  #v-usure{break-before:page}
+  .crumb{display:block;margin:0 0 8px;break-after:avoid}
+  .crumb h2{display:block;font-size:16px;font-weight:600;color:var(--ink)}
+  .hero{break-after:avoid}
+  .card,.temps,.neg li,.chk li,.rows .r,.g4 .card{break-inside:avoid}
+  .card{box-shadow:none;border:1px solid #DDE3EA}
+  .comp:hover{transform:none}
+  .comp .sub{min-height:0}
+  .g2{grid-template-columns:1fr 1fr}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  .g2,.g3,.g4{gap:10px}
+  .card{padding:14px 16px}
+  .comp .key{font-size:21px}
+  .score .val{font-size:36px}
+  a{color:inherit}
+  .incomplete{border:1px solid #DDE3EA}
+  details{display:none}
 }
 </style>
 </head>
 <body class="dark">
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <symbol id="logo" viewBox="0 0 64 64"><circle cx="27" cy="27" r="21" fill="none" stroke="var(--accent)" stroke-width="5"/><path d="M42 42 L58 58" stroke="var(--accent)" stroke-width="7" stroke-linecap="round"/><rect x="17" y="17" width="20" height="20" rx="2" fill="none" stroke="var(--ink)" stroke-width="2.5"/><path d="M22 17v-4M27 17v-4M32 17v-4M22 37v4M27 37v4M32 37v4M17 22h-4M17 27h-4M17 32h-4M37 22h4M37 27h4M37 32h4" stroke="var(--ink)" stroke-width="2"/><rect x="21" y="28" width="3" height="5" fill="var(--accent2)"/><rect x="25.5" y="25" width="3" height="8" fill="var(--accent2)"/><rect x="30" y="21.5" width="3" height="11.5" fill="var(--accent2)"/></symbol>
   <symbol id="i-bat" viewBox="0 0 24 24"><rect x="3" y="7" width="16" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M21 10.5v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><rect x="5.5" y="9.5" width="7" height="5" rx="1" fill="currentColor"/></symbol>
   <symbol id="i-disk" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 10h8M6 14h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="17.5" cy="12" r="1.3" fill="currentColor"/></symbol>
@@ -153,226 +256,538 @@ h3{font-size:14px;font-weight:600;margin-bottom:8px}
   <symbol id="i-ram" viewBox="0 0 24 24"><rect x="2.5" y="7" width="19" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6.5 10v3M10.5 10v3M14.5 10v3M18.5 10v3M5 16v2.5M19 16v2.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
   <symbol id="i-gpu" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="14.5" cy="11.5" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 9.5h3M6 13h3M5 17v2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
   <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4 L21 19 H3 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="16.6" r="1.1" fill="currentColor"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.8" r="1.1" fill="currentColor"/></symbol>
   <symbol id="i-ok" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-bad" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
 </svg>
-<div class="wrap" id="app"></div>
+<main class="wrap" id="app"><noscript><p class="empty">Ce rapport a besoin de JavaScript pour s'afficher. Ouvrez-le avec Edge, Chrome ou Firefox.</p></noscript></main>
 
 <script>
 /*__DATA__*/
 </script>
 <script>
 (function () {
-  var D = window.DATA;
+  'use strict';
   var app = document.getElementById('app');
-  if (!D) { app.innerHTML = '<p style="padding:40px">Aucune donnée. Lancez PCScope TRUST depuis « Lancer PCScope.cmd ».</p>'; return; }
+  var NB = ' ';
+
+  // ---------- normalisation des données ----------
+  // Tolère les clés absentes, null, NaN et les objets vides {} (null sérialisé par PowerShell).
+  function norm(x) {
+    if (Array.isArray(x)) return x.map(norm);
+    if (x && typeof x === 'object') {
+      var o = {}, has = false, k;
+      for (k in x) if (Object.prototype.hasOwnProperty.call(x, k)) { o[k] = norm(x[k]); has = true; }
+      return has ? o : null;
+    }
+    if (typeof x === 'number' && !isFinite(x)) return null;
+    return x;
+  }
+  var D = window.DATA && typeof window.DATA === 'object' ? norm(window.DATA) : null;
+  if (!D) { app.innerHTML = '<p class="empty">Aucune donnée. Lancez PCScope TRUST depuis « Lancer PCScope.cmd ».</p>'; return; }
 
   // ---------- utilitaires ----------
   function esc(s) { return s == null ? '' : String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function n(v, d) { if (v == null || v === '' || isNaN(v)) return null; return Number(v).toLocaleString('fr-FR', { maximumFractionDigits: d || 0, minimumFractionDigits: d || 0 }); }
-  function or(v, fb) { return v == null || v === '' ? '<span class="na">' + (fb || 'non fourni') + '</span>' : v; }
-  function arr(a) { return a == null ? [] : (Array.isArray(a) ? a : [a]); }
-  function ico(id, s) { return '<svg width="' + (s || 17) + '" height="' + (s || 17) + '"><use href="#' + id + '"/></svg>'; }
-  function st(v) { return v ? '<span class="st ' + v.s + '">' + esc(v.t) + '</span>' : ''; }
-  function uBar(v) { if (v == null) return '<div class="b6"></div>'; var w = Math.max(v, 1); return '<div class="b6"><i class="u" style="width:' + w + '%;background-size:' + (10000 / w) + '% 100%"></i></div>'; }
-  function pBar(v) { return '<div class="b6"><i class="p" style="width:' + (v || 0) + '%"></i></div>'; }
-  function meter(label, v, kind) { return '<div class="meter"><div class="l"><span>' + label + '</span><span class="num">' + (v == null ? '—' : n(v)) + '</span></div>' + (kind === 'u' ? uBar(v) : pBar(v)) + '</div>'; }
-  function facts(rows) { return '<div class="facts num">' + rows.filter(Boolean).map(function (r) { return '<div class="k">' + r[0] + '</div><div class="v">' + r[1] + '</div>'; }).join('') + '</div>'; }
+  function num(v) {
+    if (typeof v === 'number') return isFinite(v) ? v : null;
+    if (typeof v === 'string' && /^\s*-?\d+([.,]\d+)?\s*$/.test(v)) return Number(v.replace(',', '.'));
+    return null;
+  }
+  function n(v, d) { v = num(v); if (v == null) return null; d = d || 0; return v.toLocaleString('fr-FR', { maximumFractionDigits: d, minimumFractionDigits: d }); }
+  function u(v, unit, d) { var s = n(v, d); return s == null ? null : s + NB + unit; }
+  function txt(v) {
+    if (typeof v === 'number') return isFinite(v) ? String(v) : null;
+    if (typeof v !== 'string') return null;
+    v = v.trim();
+    return v === '' || v === 'null' || v === 'undefined' || v === 'NaN' ? null : v;
+  }
+  function e(v) { return esc(txt(v)); }
+  function na(fb) { return '<span class="na">' + (fb || 'non fourni') + '</span>'; }
+  function or(v, fb) { return v == null || v === '' ? na(fb) : v; }
+  function arr(a) { return (a == null ? [] : Array.isArray(a) ? a : [a]).filter(function (x) { return x != null; }); }
+  function pl(v, one, many) { var x = num(v); return x == null ? null : n(x) + NB + (Math.abs(x) >= 2 ? many : one); }
+  function joinFr(l) { return l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' et ' + l[l.length - 1]; }
+  function clamp(v) { v = num(v); return v == null ? null : Math.max(0, Math.min(100, v)); }
+  function yn(v, yes, no) { return v === true ? yes : v === false ? no : null; }
+  var STATES = { ok: 1, warn: 1, bad: 1, na: 1 };
+  function state(o, fb) { return o && typeof o === 'object' && STATES[o.s] ? { s: o.s, t: txt(o.t) || fb || 'Non mesuré' } : { s: 'na', t: fb || 'Non mesuré' }; }
+  function ico(id, s) { s = s || 17; return '<svg width="' + s + '" height="' + s + '" aria-hidden="true" focusable="false"><use href="#' + id + '"/></svg>'; }
+  function st(v) { return '<span class="st ' + v.s + '">' + esc(v.t) + '</span>'; }
+  // Niveau d'une valeur d'usure : mêmes seuils que wearWord (25 / 55). La barre prend la couleur de ce niveau.
+  function wearLv(v) { v = num(v); return v == null ? 'na' : v < 25 ? 'ok' : v < 55 ? 'warn' : 'bad'; }
+  function uBar(v) { v = clamp(v); if (v == null) return '<div class="b6"></div>'; return '<div class="b6"><i class="u t-' + wearLv(v) + '" style="width:' + Math.max(v, 1) + '%"></i></div>'; }
+  function pBar(v) { v = clamp(v); return '<div class="b6"><i class="p" style="width:' + (v || 0) + '%"></i></div>'; }
+  function meter(label, v, kind) { return '<div class="meter"><div class="l"><span>' + label + '</span><span class="num">' + (n(v) || '—') + '</span></div>' + (kind === 'u' ? uBar(v) : pBar(v)) + '</div>'; }
+  // Lignes [libellé, valeur HTML] ; une ligne sans valeur est omise.
+  function facts(rows) { return '<div class="facts num">' + rows.filter(function (r) { return r && r[1] != null && r[1] !== ''; }).map(function (r) { return '<div class="k">' + r[0] + '</div><div class="v">' + r[1] + '</div>'; }).join('') + '</div>'; }
   var gid = 0;
   function gauge(v, kind) {
+    v = clamp(v);
     var r = 50, L = 2 * Math.PI * r, A = L * 0.75, id = 'g' + (gid++);
-    var cols = kind === 'u' ? ['var(--ok)', 'var(--warn)', 'var(--bad)'] : ['var(--accent)', 'var(--accent2)'];
+    // Usure : arc de la couleur de son niveau (léger dégradé de la même teinte), comme la carte et le mot.
+    var lv = { ok: 'var(--ok)', warn: 'var(--warn)', bad: 'var(--bad)', na: 'var(--ink3)' }[wearLv(v)];
+    var cols = kind === 'u' ? ['color-mix(in srgb,' + lv + ' 70%,var(--card))', lv] : ['var(--accent)', 'var(--accent2)'];
     var stops = cols.map(function (c, i) { return '<stop offset="' + (i / (cols.length - 1)) + '" style="stop-color:' + c + '"/>'; }).join('');
-    return '<svg width="100" height="100" viewBox="0 0 120 120" style="flex:none"><defs><linearGradient id="' + id + '" x1="0" y1="1" x2="1" y2="0">' + stops + '</linearGradient></defs>' +
-      '<g transform="rotate(135 60 60)" fill="none" stroke-width="10" stroke-linecap="round"><circle cx="60" cy="60" r="' + r + '" style="stroke:var(--track)" stroke-dasharray="' + A + ' ' + L + '"/>' +
-      (v == null ? '' : '<circle cx="60" cy="60" r="' + r + '" stroke="url(#' + id + ')" stroke-dasharray="' + (A * v / 100) + ' ' + L + '"/>') + '</g></svg>';
+    return '<svg width="100" height="100" viewBox="0 0 120 120" style="flex:none" aria-hidden="true" focusable="false"><defs><linearGradient id="' + id + '" x1="0" y1="1" x2="1" y2="0">' + stops + '</linearGradient></defs>' +
+      '<g transform="rotate(135 60 60)" fill="none" stroke-width="10" stroke-linecap="round"><circle cx="60" cy="60" r="' + r + '" style="stroke:var(--track)" stroke-dasharray="' + A.toFixed(2) + ' ' + L.toFixed(2) + '"/>' +
+      (v == null ? '' : '<circle cx="60" cy="60" r="' + r + '" stroke="url(#' + id + ')" stroke-dasharray="' + (A * v / 100).toFixed(2) + ' ' + L.toFixed(2) + '"/>') + '</g></svg>';
   }
-  function wearWord(w) { return w == null ? ['na', 'Non mesurée'] : w < 25 ? ['ok', 'Usure faible'] : w < 55 ? ['warn', 'Usure moyenne'] : ['bad', 'Usure forte']; }
-  function perfWord(p) { return p == null ? 'Non mesurée' : p >= 70 ? 'Très puissant' : p >= 45 ? 'Bonne puissance' : p >= 25 ? 'Correcte pour un usage courant' : 'Puissance limitée'; }
+  function wearWord(w) { w = num(w); return w == null ? ['na', 'Non mesurée'] : w < 25 ? ['ok', 'Usure faible'] : w < 55 ? ['warn', 'Usure moyenne'] : ['bad', 'Usure forte']; }
+  function perfWord(p) { p = num(p); return p == null ? 'Non mesurée' : p >= 70 ? 'Très puissant' : p >= 45 ? 'Bonne puissance' : p >= 25 ? 'Correcte pour un usage courant' : 'Puissance limitée'; }
+  function smart(h) {
+    h = txt(h); if (!h) return null;
+    var m = { healthy: ['ok', 'Bon'], warning: ['warn', 'Avertissement'], unhealthy: ['bad', 'Défaillant'], unknown: ['na', 'Inconnu'] }[h.toLowerCase()];
+    return m || ['na', h];
+  }
+  function chem(c) { c = txt(c); if (!c) return null; var m = { LION: 'Lithium-ion', LIP: 'Lithium-polymère', LIPO: 'Lithium-polymère', NIMH: 'Nickel-métal hydrure' }[c.toUpperCase().replace(/[^A-Z]/g, '')]; return m || c; }
+  function yearsTxt(y, cap) { y = num(y); if (y == null) return null; var r = Math.round(y); var s = r < 1 ? "moins d'un an" : 'environ ' + r + ' an' + (r > 1 ? 's' : ''); return cap ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+  function shortCpu(s) { s = txt(s); return s ? s.replace(/\(R\)|\(TM\)|\bCPU\b|Processor|\d+th Gen|Intel |AMD /gi, '').replace(/@.*/, '').replace(/with Radeon.*$/i, '').replace(/\s+/g, ' ').trim() : null; }
+  function shortGpu(s) { s = txt(s); return s ? s.replace(/\(R\)|\(TM\)|NVIDIA |GeForce |Intel |AMD |Laptop GPU/gi, '').replace(/\s+/g, ' ').trim() : null; }
+  // Noms complets pour les pages de détail : marque gardée, sans (R)/(TM) ni mentions en anglais.
+  function fullCpu(s) { s = txt(s); return s ? s.replace(/\(R\)|\(TM\)|®|™|\bCPU\b|Processor|\d+th Gen /gi, '').replace(/@.*/, '').replace(/with Radeon.*$/i, '').replace(/\s+/g, ' ').trim() : null; }
+  function fullGpu(s) { s = txt(s); return s ? s.replace(/\(R\)|\(TM\)|®|™/gi, '').replace(/Laptop GPU/i, '(portable)').replace(/\s+/g, ' ').trim() : null; }
+  // Emplacement mémoire : « Bottom - Slot 1 (left) » → « Emplacement 1 (dessous, gauche) » ; sinon mots courants traduits.
+  function slotFr(s) {
+    s = txt(s); if (!s) return null;
+    var FR = { bottom: 'dessous', top: 'dessus', left: 'gauche', right: 'droite' };
+    var m = s.match(/^(Bottom|Top)\s*-?\s*Slot\s*(\d+)\s*\((left|right)\)$/i);
+    if (m) return 'Emplacement ' + m[2] + ' (' + FR[m[1].toLowerCase()] + ', ' + FR[m[3].toLowerCase()] + ')';
+    return s.replace(/\bSlot\b/gi, 'Emplacement').replace(/\bChannel\b/gi, 'Canal').replace(/\b(Bottom|Top|left|right)\b/gi, function (w) { return FR[w.toLowerCase()]; });
+  }
+  // Licence Windows en mots simples.
+  function chanFr(c) {
+    c = txt(c); if (!c) return null;
+    var u = c.toUpperCase();
+    if (u === 'RETAIL') return 'Licence achetée séparément (boîte ou clé)';
+    if (u.indexOf('OEM:DM') === 0) return 'Licence d\'usine (inscrite dans le BIOS)';
+    if (u.indexOf('OEM') === 0) return 'Licence d\'usine du fabricant';
+    if (u.indexOf('VOLUME:GVLK') === 0) return 'Licence d\'entreprise (serveur KMS)';
+    if (u.indexOf('VOLUME:MAK') === 0) return 'Licence d\'entreprise (clé MAK)';
+    if (u.indexOf('VOLUME') === 0) return 'Licence d\'entreprise';
+    return c;
+  }
+  // Édition : 'home' / 'pro' / 'edu' / 'ent' (texte de Windows en français ou nom interne du BIOS).
+  function edKind(s) {
+    s = txt(s); if (!s) return null;
+    if (/Enterprise|Entreprise/i.test(s)) return 'ent';
+    if (/Education|Éducation/i.test(s)) return 'edu';
+    if (/Professional|Professionnel|\bPro\b/i.test(s)) return 'pro';
+    if (/\bCore|Home|Famille/i.test(s)) return 'home';
+    return null;
+  }
+  var ED_FR = { home: 'Famille', pro: 'Professionnel', edu: 'Éducation', ent: 'Entreprise' };
+  // « [4.0] Core OEM:DM » → « Windows Famille · Licence d'usine (inscrite dans le BIOS) ».
+  function biosKeyFr(k) {
+    k = txt(k); if (!k) return null;
+    var body = k.replace(/^\[[^\]]*\]\s*/, ''), parts = body.split(/\s+/), chan = parts.length > 1 ? parts[parts.length - 1] : null;
+    var ed = edKind(parts.slice(0, chan ? -1 : undefined).join(' '));
+    return [ed ? 'Windows ' + ED_FR[ed] : null, chan ? chanFr(chan) : null].filter(Boolean).join(' · ') || k;
+  }
+  // Étapes incomplètes : objet {étape: message} (ou liste de noms).
+  function errList(x) {
+    if (!x) return [];
+    if (Array.isArray(x)) return x.map(function (s) { return { step: txt(s) || (s && txt(s.step)) || 'Étape', msg: s && txt(s.msg) }; });
+    if (typeof x === 'object') return Object.keys(x).map(function (k) { return { step: k, msg: txt(x[k]) }; });
+    return txt(x) ? [{ step: txt(x), msg: null }] : [];
+  }
 
-  var S = D.scores || {}, V = D.verdicts || {}, M = D.machine || {}, B = D.battery || {}, disks = arr(D.disks);
+  // ---------- données ----------
+  var S = D.scores || {}, wp = S.wearParts || {}, pp = S.perfParts || {}, V = D.verdicts || {};
+  var M = D.machine || {}, B = D.battery || {}, disks = arr(D.disks);
   var disk = disks.filter(function (d) { return d.system; })[0] || disks[0] || {};
-  var gpus = arr(D.gpus), gpu = gpus.slice().sort(function (a, b) { return (b.estimate || 0) - (a.estimate || 0); })[0] || {};
-  var H = D.heat || {}, C = D.cpu || {}, RAM = D.memory || {}, IO = D.io || {}, A = D.age || {}, W = D.windows || {};
-  var title = esc(M.brand || '') + ' ' + esc(M.model || '');
+  var gpus = arr(D.gpus), gpu = gpus.slice().sort(function (a, b) { return (num(b.estimate) || 0) - (num(a.estimate) || 0); })[0] || {};
+  var H = D.heat || {}, C = D.cpu || {}, RAM = D.memory || {}, IO = D.io || null, A = D.age || {}, W = D.windows || {};
+  var disp = D.display || {};
+  var resX = num(disp.resX) || num(gpu.resX), resY = num(disp.resY) || num(gpu.resY), hz = num(disp.hz) || num(gpu.hz);
+  var resTxt = resX && resY ? resX + NB + '×' + NB + resY : null;
+  var bPresent = B.present === true || (B.present == null && num(B.health) != null) ? true : B.present === false ? false : null;
+  var brandModel = [txt(M.brand), txt(M.model)].filter(Boolean).join(' ');
+  var title = esc(brandModel || 'Machine analysée');
+  var errs = errList(D.errors);
+  var checks = arr(D.checks);
+  var cDone = num(D.checksDone) != null ? num(D.checksDone) : checks.filter(function (c) { return c.done; }).length;
+  var cTot = num(D.checksTotal) != null ? num(D.checksTotal) : checks.length;
+  var sensorOk = !H.sensorStatic;
+  function vk(k, fb) { return state(V[k], fb); }
 
   // ---------- vues ----------
   var order = ['batterie', 'disque', 'chaleur', 'processeur', 'memoire', 'graphique', 'ecran', 'pieces', 'age', 'windows'];
-  var labels = { batterie: 'Batterie', disque: 'Disque', chaleur: 'Chaleur', processeur: 'Processeur', memoire: 'Mémoire', graphique: 'Carte graphique', ecran: 'Écran et ports', pieces: "Pièces d'origine", age: 'Âge', windows: 'Windows', usure: "Score d'usure", performance: 'Score de performance', controles: 'Contrôles réalisés' };
+  var labels = { resume: 'Résumé', batterie: 'Batterie', disque: 'Disque', chaleur: 'Chaleur', processeur: 'Processeur', memoire: 'Mémoire', graphique: 'Carte graphique', ecran: 'Écran et ports', pieces: "Pièces d'origine", age: 'Âge', windows: 'Windows', usure: "Score d'usure", performance: 'Score de performance', controles: 'Contrôles réalisés' };
 
   function header() {
-    return '<div class="bar"><svg width="24" height="24"><use href="#logo"/></svg><span class="t">PC<b>Scope</b><span>TRUST</span></span><span class="sp"></span>' +
-      '<div class="seg"><button data-theme="light">Clair</button><button data-theme="dark">Sombre</button></div></div>';
+    return '<header class="bar"><svg width="24" height="24" aria-hidden="true" focusable="false"><use href="#logo"/></svg><span class="t">PC<b>Scope</b><span>TRUST</span></span><span class="sp"></span>' +
+      '<div class="seg" role="group" aria-label="Thème d\'affichage"><button type="button" data-theme="light" aria-pressed="false">Clair</button><button type="button" data-theme="dark" aria-pressed="false">Sombre</button></div></header>';
   }
   function crumb(k) {
     var i = order.indexOf(k), prev = i > 0 ? order[i - 1] : null, next = i >= 0 && i < order.length - 1 ? order[i + 1] : null;
-    return { top: '<div class="crumb"><a href="#">← Résumé</a> · ' + labels[k] + '</div>',
-      bottom: i < 0 ? '' : '<div class="pager">' + (prev ? '<a href="#' + prev + '">← ' + labels[prev] + '</a>' : '<span></span>') + '<span class="na num">' + (i + 1) + ' / ' + order.length + '</span>' + (next ? '<a href="#' + next + '">' + labels[next] + ' →</a>' : '<span></span>') + '</div>' };
+    return { top: '<nav class="crumb" aria-label="Fil d\'Ariane"><a href="#">← Résumé</a><span class="sep" aria-hidden="true"> · </span><h2 id="h-' + k + '" tabindex="-1">' + labels[k] + '</h2></nav>',
+      bottom: i < 0 ? '' : '<nav class="pager" aria-label="Pages du rapport">' + (prev ? '<a href="#' + prev + '">← ' + labels[prev] + '</a>' : '<span></span>') + '<span class="na num">' + (i + 1) + ' / ' + order.length + '</span>' + (next ? '<a href="#' + next + '">' + labels[next] + ' →</a>' : '<span></span>') + '</nav>' };
   }
-  function view(k, body) { var c = crumb(k); return '<section class="view" id="v-' + k + '">' + c.top + body + c.bottom + '</section>'; }
+  function view(k, body) { var c = crumb(k); return '<section class="view" id="v-' + k + '" aria-labelledby="h-' + k + '">' + c.top + body + c.bottom + '</section>'; }
 
   // ---------- Résumé ----------
-  var ww = wearWord(S.wear), vd = D.verdict || { s: 'na', t: '—' };
-  var r = '<section class="view" id="v-resume">';
-  r += '<div class="machine"><h1>' + title + '</h1><span>N° de série ' + esc(M.serial || 'non fourni') + ' · analysé le ' + esc(D.date) + '</span></div>';
-  if (!D.admin) r += '<div class="alert">Analyse sans droits administrateur : état détaillé du disque et vitesse du disque non mesurés.</div>';
-  if (!D.onAC && B.present) r += '<div class="alert">Test fait sur batterie : la performance mesurée est probablement sous-estimée.</div>';
+  var ww = wearWord(S.wear), vd = state(D.verdict, 'Verdict non disponible');
+  var r = '<section class="view" id="v-resume" aria-labelledby="h-resume">';
+  r += '<div class="machine"><h1 id="h-resume" tabindex="-1">' + title + '</h1><span>' + ['N° de série ' + (txt(M.serial) ? esc(M.serial) : 'non fourni'), txt(D.date) ? 'analysé le ' + e(D.date) : null].filter(Boolean).join(' · ') + '</span></div>';
+  if (D.admin === false && (num(disk.wear) == null || num(disk.readMB) == null)) r += '<div class="alert">Analyse sans droits administrateur : certaines mesures du disque n\'ont pas pu être lues. Relancez et acceptez l\'autorisation Windows pour un état complet.</div>';
+  if (D.onAC === false && bPresent) r += '<div class="alert">Test fait sur batterie : la performance mesurée est probablement sous-estimée.</div>';
+  if (errs.length) r += '<div class="incomplete" role="note">' + ico('i-info', 16) + '<span>' + (errs.length > 1 ? errs.length + ' étapes n\'ont' : 'Une étape n\'a') + ' pas pu aller au bout : ' + esc(joinFr(errs.map(function (x) { return '« ' + x.step + ' »'; }))) + '. Les mesures concernées manquent dans ce rapport. <a href="#controles">Voir le détail</a></span></div>';
   r += '<div class="g2">';
-  r += '<a class="card score u" href="#usure">' + gauge(S.wear, 'u') + '<div><div class="lbl">Usure</div><div class="val num">' + (S.wear == null ? '—' : n(S.wear)) + '<small>/ 100</small></div><div class="say ' + ww[0] + '">' + ww[1] + '</div><div class="hint">0 = comme neuf · 100 = à bout</div></div></a>';
-  r += '<a class="card score p" href="#performance">' + gauge(S.perf, 'p') + '<div><div class="lbl">Performance</div><div class="val num">' + (S.perf == null ? '—' : n(S.perf)) + '<small>/ 100</small></div><div class="say" style="color:var(--accent)">' + perfWord(S.perf) + '</div><div class="uses">' +
-    arr(D.uses).map(function (u) { return '<span><i class="' + (u.ok ? 'ok' : 'bad') + '">' + (u.ok ? '✓' : '✕') + '</i>' + esc(u.t) + '</span>'; }).join('') + '</div></div></a>';
+  r += '<a class="card score u t-' + ww[0] + '" href="#usure">' + gauge(S.wear, 'u') + '<div><div class="lbl">Usure</div><div class="val num">' + (n(S.wear) || '—') + '<small>/' + NB + '100</small></div><div class="say ' + ww[0] + '">' + ww[1] + '</div><div class="hint">0 = comme neuf · 100 = à bout</div></div></a>';
+  r += '<a class="card score p" href="#performance">' + gauge(S.perf, 'p') + '<div><div class="lbl">Performance</div><div class="val num">' + (n(S.perf) || '—') + '<small>/' + NB + '100</small></div><div class="say" style="color:var(--accent)">' + perfWord(S.perf) + '</div><div class="uses">' +
+    arr(D.uses).filter(function (x) { return txt(x.t); }).map(function (x) { return '<span><i class="' + (x.ok ? 'ok' : 'bad') + '" aria-hidden="true">' + (x.ok ? '✓' : '✕') + '</i><span class="sr">' + (x.ok ? 'Adapté : ' : 'Non adapté : ') + '</span>' + e(x.t) + '</span>'; }).join('') + '</div></div></a>';
   r += '</div>';
-  var negs = arr(D.negotiate);
-  var vsub = vd.s === 'ok' ? 'Aucun point important à négocier.' : vd.s === 'bad' ? 'Défaut important : à éviter ou à négocier fortement.' : 'Machine utilisable, mais ' + negs.length + ' point' + (negs.length > 1 ? 's font' : ' fait') + ' baisser le prix.';
-  r += '<div class="card verdict ' + vd.s + '"><div class="vhead"><div class="vbadge ' + vd.s + '">' + ico(vd.s === 'ok' ? 'i-ok' : vd.s === 'bad' ? 'i-bad' : 'i-warn', 22) + '</div><div><div class="vt ' + vd.s + '">' + esc(vd.t) + '</div><div class="vs">' + vsub + ' <a href="#controles">Contrôles réalisés : ' + D.checksDone + ' sur ' + D.checksTotal + '</a>.</div></div></div>';
-  if (negs.length) r += '<ol class="neg">' + negs.map(function (x) { return '<li><span><b>' + esc(x.what) + '</b> ' + esc(x.text) + '</span><em>' + esc(x.hint) + '</em></li>'; }).join('') + '</ol>';
+  var negs = arr(D.negotiate).filter(function (x) { return txt(x.what) || txt(x.text); });
+  var vsub = vd.s === 'ok' ? 'Aucun point important à négocier.' : vd.s === 'bad' ? 'Défaut important : à éviter ou à négocier fortement.' : vd.s === 'warn' ? (negs.length ? 'Machine utilisable, mais ' + negs.length + ' point' + (negs.length > 1 ? 's font' : ' fait') + ' baisser le prix.' : 'Machine utilisable, avec des réserves.') : 'Analyse incomplète : lisez le détail de chaque élément avant de décider.';
+  r += '<div class="card verdict ' + vd.s + '"><div class="vhead"><div class="vbadge ' + vd.s + '">' + ico(vd.s === 'ok' ? 'i-ok' : vd.s === 'bad' ? 'i-bad' : vd.s === 'warn' ? 'i-warn' : 'i-info', 22) + '</div><div><div class="vt ' + vd.s + '">' + esc(vd.t) + '</div><div class="vs">' + vsub + (cTot ? ' <a href="#controles">Contrôles réalisés : ' + n(cDone) + ' sur ' + n(cTot) + '</a>.' : '') + '</div></div></div>';
+  if (negs.length) r += '<ol class="neg">' + negs.map(function (x) { return '<li><span><b>' + e(x.what) + '</b> ' + e(x.text) + '</span><em>' + e(x.hint) + '</em></li>'; }).join('') + '</ol>';
   r += '</div>';
 
   function compCard(k, icon, name, v, key, sub, meters) {
-    return '<a class="card comp" href="#' + k + '"><div class="hd"><div class="ico">' + ico(icon) + '</div><span class="name">' + name + '</span>' + st(v) + '</div><div class="key num">' + key + '</div><div class="sub">' + sub + '</div>' + meters + '</a>';
+    return '<a class="card comp" href="#' + k + '"><div class="hd"><div class="ico">' + ico(icon) + '</div><span class="name">' + name + '</span>' + st(v) + '</div><div class="key num">' + key + '</div><div class="sub">' + sub + '</div>' + (meters || '') + '</a>';
   }
+  var vB = vk('battery', bPresent === false ? 'Absente' : 'Non mesurée'), vD = vk('disk', 'Non mesuré'), vH = vk('heat', 'Non mesurée'), vC = vk('cpu', 'Non mesuré'), vM = vk('memory', 'Non mesurée'), vG = vk('gpu', 'Non lue'), vIO = vk('io', 'Non lus'), vA = vk('age', 'Non vérifié'), vW = vk('windows', 'Non vérifié'), vO = vk('owner', 'Non vérifié');
   r += '<div class="g3">';
-  r += compCard('batterie', 'i-bat', 'Batterie', V.battery, B.present ? '<span class="' + V.battery.s + '">' + n(B.health) + ' %</span><small>de capacité</small>' : '—',
-    B.present ? n(B.design) + ' → ' + n(B.full) + ' mWh · ' + (B.cycles ? B.cycles + ' cycles' : 'cycles non fournis') : 'Aucune batterie détectée', B.present ? meter('Usure', S.wearParts.battery, 'u') : '');
-  r += compCard('disque', 'i-disk', 'Disque', V.disk, disk.wear != null ? '<span class="' + V.disk.s + '">' + n(100 - disk.wear) + ' %</span><small>de vie</small>' : n(disk.sizeGB) + '<small>Go</small>',
-    [disk.health === 'Healthy' ? 'SMART bon' : disk.health ? 'SMART : ' + esc(disk.health) : null, disk.writtenTB != null ? n(disk.writtenTB, 1) + ' To écrits' : null, disk.hours ? n(disk.hours) + ' h' : null, disk.temp ? disk.temp + ' °C' : null].filter(Boolean).join(' · ') || esc(disk.name),
-    meter('Usure', S.wearParts.disk, 'u') + meter('Performance', S.perfParts.disk, 'p'));
-  r += compCard('chaleur', 'i-temp', 'Chaleur', V.heat, H.max != null && !H.sensorStatic ? '<span class="' + V.heat.s + '">' + n(H.max) + ' °C</span><small>en charge</small>' : (H.throttle ? '<span class="bad">Ralentit</span>' : '<span class="na">—</span>'),
-    (H.idle != null && !H.sensorStatic ? n(H.idle) + ' °C au repos · ' : '') + (H.throttle ? 'ralentit ' + (H.throttleAfter ? 'après ' + H.throttleAfter + ' s' : '') + ' de test' : H.sustainedPct != null ? 'pas de ralentissement' : 'capteur non disponible'),
-    meter('Usure', S.wearParts.heat, 'u'));
-  r += compCard('processeur', 'i-cpu', 'Processeur', V.cpu, esc((C.name || '').replace(/\(R\)|\(TM\)|CPU|Processor|\d+th Gen|Intel |AMD /gi, '').replace(/@.*/, '').replace(/\s+/g, ' ').trim()),
-    C.cores + ' cœurs · ' + C.threads + ' threads · base ' + n(C.baseMHz / 1000, 1) + ' GHz', meter('Performance', S.perfParts.cpu, 'p'));
-  r += compCard('memoire', 'i-ram', 'Mémoire', V.memory, n(RAM.totalGB) + ' Go<small>' + esc(RAM.type || '') + '</small>',
-    (RAM.speed ? RAM.speed + ' MHz · ' : '') + RAM.used + ' barrette' + (RAM.used > 1 ? 's' : '') + ' · ' + (RAM.free > 0 ? RAM.free + ' emplacement' + (RAM.free > 1 ? 's' : '') + ' libre' + (RAM.free > 1 ? 's' : '') : 'aucun emplacement libre'), meter('Performance', S.perfParts.memory, 'p'));
-  r += compCard('graphique', 'i-gpu', 'Graphique', V.gpu, esc((gpu.name || '—').replace(/\(R\)|\(TM\)|NVIDIA |GeForce |Intel |AMD |Laptop GPU/gi, '').trim()),
-    (gpu.dedicated ? 'Carte dédiée' + (gpu.vramGB ? ' · ' + n(gpu.vramGB) + ' Go' : '') : 'Intégrée au processeur') + (D.display && D.display.resX ? ' · ' + D.display.resX + ' × ' + D.display.resY : ''), meter('Performance (estimée)', S.perfParts.gpu, 'p'));
+  // Batterie
+  var bCap = num(B.design) != null && num(B.full) != null ? n(B.design) + ' → ' + u(B.full, 'mWh') : null;
+  r += compCard('batterie', 'i-bat', 'Batterie', vB,
+    bPresent && n(B.health) ? '<span class="' + vB.s + '">' + u(B.health, '%') + '</span><small>de capacité</small>' : '<span class="na">—</span>',
+    bPresent ? [bCap, pl(B.cycles, 'cycle', 'cycles') || 'cycles non fournis'].filter(Boolean).join(' · ') : bPresent === false ? 'Aucune batterie détectée' : 'Batterie non lue',
+    bPresent ? meter('Usure', wp.battery, 'u') : '');
+  // Disque
+  var dSmart = smart(disk.health), dWear = num(disk.wear);
+  var noAdmin = D.admin === false;
+  var dSub = [dSmart ? 'SMART ' + dSmart[1].toLowerCase() : null, u(disk.writtenTB, 'To écrits', 1), u(disk.hours, 'h'), u(disk.temp, '°C'),
+    dWear == null && num(disk.hours) == null && noAdmin ? 'usure non mesurée (sans droits administrateur)' : null].filter(Boolean).join(' · ') || e(disk.name) || 'Aucun disque lu';
+  if (disks.length > 1) dSub += ' · ' + (disks.length - 1) + ' autre' + (disks.length > 2 ? 's disques' : ' disque');
+  r += compCard('disque', 'i-disk', 'Disque', vD,
+    dWear != null ? '<span class="' + vD.s + '">' + u(Math.max(0, 100 - dWear), '%') + '</span><small>de vie</small>' : n(disk.sizeGB) ? u(disk.sizeGB, 'Go') : '<span class="na">—</span>',
+    dSub, meter('Usure', wp.disk, 'u') + meter('Performance', pp.disk, 'p'));
+  // Chaleur
+  var hMax = sensorOk ? num(H.max) : null, hIdle = sensorOk ? num(H.idle) : null;
+  // Ralentissement mesuré sur batterie : Windows bride le processeur, ce n'est pas une preuve de chauffe.
+  var thrBat = H.throttle === true && D.onAC === false && bPresent === true;
+  var thrTxt = H.throttle ? (num(H.throttleAfter) != null ? 'ralentit après ' + u(H.throttleAfter, 's') + ' de test' : 'ralentit pendant le test') + (thrBat ? ' (sur batterie)' : '') : num(H.sustainedPct) != null ? 'vitesse stable pendant le test' : 'capteur non disponible';
+  r += compCard('chaleur', 'i-temp', 'Chaleur', vH,
+    hMax != null ? '<span class="' + vH.s + '">' + u(hMax, '°C') + '</span><small>en charge</small>' : H.throttle ? '<span class="' + (thrBat ? 'na' : 'bad') + '">Ralentit</span>' : num(H.sustainedPct) != null ? '<span class="' + vH.s + '">Stable</span><small>sous charge</small>' : '<span class="na">—</span>',
+    (hIdle != null ? u(hIdle, '°C') + ' au repos · ' : '') + thrTxt, meter('Usure', wp.heat, 'u'));
+  // Processeur
+  r += compCard('processeur', 'i-cpu', 'Processeur', vC, esc(shortCpu(C.name) || '—'),
+    [pl(C.cores, 'cœur', 'cœurs'), pl(C.threads, 'thread', 'threads'), num(C.baseMHz) ? 'base ' + u(num(C.baseMHz) / 1000, 'GHz', 1) : null].filter(Boolean).join(' · ') || 'Détails non lus', meter('Performance', pp.cpu, 'p'));
+  // Mémoire
+  var free = num(RAM.free);
+  r += compCard('memoire', 'i-ram', 'Mémoire', vM, n(RAM.totalGB) ? u(RAM.totalGB, 'Go') + (txt(RAM.type) ? '<small>' + e(RAM.type) + '</small>' : '') : '<span class="na">—</span>',
+    [u(RAM.speed, 'MHz'), pl(RAM.used, 'barrette', 'barrettes'), free == null ? null : free > 0 ? pl(free, 'emplacement libre', 'emplacements libres') : 'aucun emplacement libre'].filter(Boolean).join(' · ') || 'Détails non lus', meter('Performance', pp.memory, 'p'));
+  // Graphique
+  r += compCard('graphique', 'i-gpu', 'Graphique', vG, esc(shortGpu(gpu.name) || '—'),
+    [txt(gpu.name) ? (gpu.dedicated ? 'Carte dédiée' + (n(gpu.vramGB) ? ' · ' + u(gpu.vramGB, 'Go') : '') : 'Intégrée au processeur') : null, resTxt].filter(Boolean).join(' · ') || 'Non lue', meter('Performance (estimée)', pp.gpu, 'p'));
   r += '</div>';
-  var wifiOk = arr(IO.wifi).length > 0, camOk = arr(IO.webcam).length > 0;
+  var wifiOk = IO && arr(IO.wifi).length > 0, camOk = IO && arr(IO.webcam).length > 0;
   r += '<div class="g4 mini">';
-  r += '<a class="card" href="#ecran"><div class="n">Écran et ports</div><div class="v">' + (wifiOk ? 'Wi-Fi' : 'Sans Wi-Fi') + (camOk ? ', webcam' : '') + '</div><div class="s ' + V.io.s + '"><span class="dot"></span>' + esc(V.io.t) + '</div></a>';
-  r += '<a class="card" href="#pieces"><div class="n">Pièces d\'origine</div><div class="v">À comparer</div><div class="s na"><span class="dot"></span>' + (M.supportUrl ? 'Site ' + esc(M.brand) : 'N° de série') + '</div></a>';
-  r += '<a class="card" href="#age"><div class="n">Âge</div><div class="v">' + (A.years != null ? 'Environ ' + n(A.years, 0) + ' an' + (A.years >= 1.5 ? 's' : '') : 'Inconnu') + '</div><div class="s ' + V.age.s + '"><span class="dot"></span>' + esc(V.age.t) + '</div></a>';
-  r += '<a class="card" href="#windows"><div class="n">Windows</div><div class="v">' + esc((W.edition || '').replace('Microsoft ', '')) + '</div><div class="s ' + V.windows.s + '"><span class="dot"></span>' + esc(V.windows.t) + '</div></a>';
+  r += '<a class="card" href="#ecran"><div class="n">Écran et ports</div><div class="v">' + (IO ? [wifiOk ? 'Wi-Fi' : null, arr(IO.ethernet).length ? 'Ethernet' : null, camOk ? 'webcam' : null].filter(Boolean).join(', ') || 'Aucun réseau' : 'Non lus') + '</div><div class="s ' + vIO.s + '"><span class="dot"></span>' + esc(vIO.t) + '</div></a>';
+  r += '<a class="card" href="#pieces"><div class="n">Pièces d\'origine</div><div class="v">À comparer</div><div class="s na"><span class="dot"></span>' + (txt(M.supportUrl) && txt(M.brand) ? 'Site ' + e(M.brand) : 'N° de série') + '</div></a>';
+  r += '<a class="card" href="#age"><div class="n">Âge</div><div class="v">' + (yearsTxt(A.years, true) || 'Inconnu') + '</div><div class="s ' + vA.s + '"><span class="dot"></span>' + esc(vA.t) + '</div></a>';
+  // Carte Windows : l'alerte « géré / relié à une entreprise » passe avant l'état de l'activation.
+  var vWin = vO.s === 'bad' || (vO.s === 'warn' && vW.s !== 'bad') ? vO : vW;
+  r += '<a class="card" href="#windows"><div class="n">Windows</div><div class="v">' + (esc((txt(W.edition) || '').replace('Microsoft ', '')) || 'Inconnu') + '</div><div class="s ' + vWin.s + '"><span class="dot"></span>' + esc(vWin.t) + '</div></a>';
   r += '</div>';
-  r += '<div class="foot"><button class="btn" id="share">Copier le résumé du test</button><button class="btn fill" id="pdf">Exporter en PDF</button></div>';
-  r += '<p class="privacy">Rapport créé sur cette machine, hors ligne. Aucune donnée n\'a été envoyée. PCScope TRUST v' + esc(D.version) + '.</p>';
+  r += '<div class="foot"><button type="button" class="btn" id="share">Copier le résumé du test</button><button type="button" class="btn fill" id="pdf">Exporter en PDF</button></div>';
+  r += '<p class="privacy">Rapport créé sur cette machine, hors ligne. Aucune donnée n\'a été envoyée. PCScope TRUST' + (txt(D.version) ? ' v' + e(D.version) : '') + '.</p>';
   r += '</section>';
 
   // ---------- Détails ----------
   var v = '';
+  function rows(list, bar) {
+    return '<div class="rows num">' + list.map(function (x) {
+      return '<div class="r"><span>' + x[0] + '</span>' + bar(x[1]) + '<span class="w">' + x[2] + NB + '%</span><b>' + (n(x[1]) || '<span class="na">—</span>') + '</b></div>'; }).join('') + '</div>';
+  }
   // Usure
-  var wp = S.wearParts || {};
-  v += view('usure', '<div class="hero"><div class="big num ' + ww[0] + '">' + (S.wear == null ? '—' : n(S.wear)) + '<small>/ 100</small></div><div class="cap">' + ww[1] + ' — 0 = comme neuf, 100 = à bout</div></div>' +
-    '<div class="card"><div class="rows num">' + [['Batterie', wp.battery, 35], ['Disque', wp.disk, 35], ['Chaleur', wp.heat, 15], ['Âge', wp.age, 15]].map(function (x) {
-      return '<div class="r"><span>' + x[0] + '</span>' + uBar(x[1]) + '<span class="w">' + x[2] + ' %</span><b>' + (x[1] == null ? '<span class="na">—</span>' : n(x[1])) + '</b></div>'; }).join('') +
-    '</div><div class="note">Moyenne pondérée (poids en gris). Un élément non mesuré est retiré du calcul et son poids réparti sur les autres : il n\'est jamais compté comme bon.</div></div>');
+  v += view('usure', '<div class="hero"><div class="big num ' + ww[0] + '">' + (n(S.wear) || '—') + '<small>/' + NB + '100</small></div><div class="cap">' + ww[1] + ' — 0 = comme neuf, 100 = à bout</div></div>' +
+    '<div class="card">' + rows([['Batterie', wp.battery, 35], ['Disque', wp.disk, 35], ['Chaleur', wp.heat, 15], ['Âge', wp.age, 15]], uBar) +
+    '<div class="note">Moyenne pondérée (poids en gris). Un élément non mesuré est retiré du calcul et son poids réparti sur les autres : il n\'est jamais compté comme bon.</div></div>');
   // Performance
-  var pp = S.perfParts || {};
-  v += view('performance', '<div class="hero"><div class="big num" style="color:var(--accent)">' + (S.perf == null ? '—' : n(S.perf)) + '<small>/ 100</small></div><div class="cap">' + perfWord(S.perf) + ' — 100 = PC portable neuf haut de gamme</div></div>' +
-    '<div class="card"><div class="rows num">' + [['Processeur', pp.cpu, 40], ['Mémoire', pp.memory, 20], ['Disque', pp.disk, 25], ['Graphique', pp.gpu, 15]].map(function (x) {
-      return '<div class="r"><span>' + x[0] + '</span>' + pBar(x[1]) + '<span class="w">' + x[2] + ' %</span><b>' + (x[1] == null ? '<span class="na">—</span>' : n(x[1])) + '</b></div>'; }).join('') +
-    '</div><div class="note">Processeur, mémoire et disque sont mesurés sur place. La carte graphique est estimée d\'après son modèle. ' + (D.onAC ? 'Test fait sur secteur.' : '<span class="warn">Test fait sur batterie : score sous-estimé.</span>') + '</div></div>');
+  v += view('performance', '<div class="hero"><div class="big num" style="color:var(--accent)">' + (n(S.perf) || '—') + '<small>/' + NB + '100</small></div><div class="cap">' + perfWord(S.perf) + ' — 100 = PC portable neuf haut de gamme</div></div>' +
+    '<div class="card">' + rows([['Processeur', pp.cpu, 40], ['Mémoire', pp.memory, 20], ['Disque', pp.disk, 25], ['Graphique', pp.gpu, 15]], pBar) +
+    '<div class="note">Processeur, mémoire et disque sont mesurés sur place. La carte graphique est estimée d\'après son modèle. ' + (D.onAC === true ? 'Test fait sur secteur.' : D.onAC === false ? '<span class="warn">Test fait sur batterie : score sous-estimé.</span>' : '') + '</div></div>');
   // Contrôles
-  v += view('controles', '<div class="card"><ul class="chk">' + arr(D.checks).map(function (c) { return '<li><span>' + esc(c.name) + '</span><span class="' + (c.done ? 'ok' : 'na') + '">' + (c.done ? 'mesuré' : 'non disponible') + '</span></li>'; }).join('') + '</ul>' +
-    '<div class="note">Non testé par cet outil : erreurs de la mémoire (nécessite un redémarrage sur Memtest86+), état de l\'écran (pixels morts), clavier, haut-parleurs et chaque port physique. Vérifiez-les à la main.</div></div>');
+  v += view('controles', '<div class="card' + (errs.length ? ' mb' : '') + '">' + (checks.length ? '<ul class="chk">' + checks.map(function (c) { return '<li><span>' + (e(c.name) || 'Contrôle') + '</span><span class="' + (c.done ? 'ok' : 'na') + '">' + (c.done ? 'mesuré' : 'non disponible') + '</span></li>'; }).join('') + '</ul>' : '<p class="na">Liste des contrôles non disponible.</p>') +
+    '<div class="note">Non testé automatiquement : erreurs de la mémoire (nécessite un redémarrage sur Memtest86+), haut-parleurs et chaque port physique. Pour l\'écran (pixels morts) et le clavier, utilisez les tests de la page <a href="#ecran">Écran et ports</a>.</div></div>' +
+    (errs.length ? '<div class="card"><h3>Étapes incomplètes</h3><ul class="chk">' + errs.map(function (x) { return '<li><span>' + esc(x.step) + '</span><span class="na">incomplète</span></li>'; }).join('') + '</ul>' +
+      '<div class="note">Une étape incomplète n\'empêche pas les autres mesures. Relancer l\'analyse en administrateur, sur secteur, règle souvent le problème.</div>' +
+      (errs.some(function (x) { return x.msg; }) ? '<details><summary>Détail technique</summary><ul class="mono">' + errs.filter(function (x) { return x.msg; }).map(function (x) { return '<li>' + esc(x.step) + ' : ' + esc(x.msg) + '</li>'; }).join('') + '</ul></details>' : '') + '</div>' : ''));
   // Batterie
-  v += view('batterie', B.present ? '<div class="hero"><div class="big num ' + V.battery.s + '">' + n(B.health) + ' %</div><div class="cap">de la capacité d\'origine — <span class="' + V.battery.s + '">' + esc(V.battery.t.toLowerCase()) + '</span></div></div>' +
-    '<div class="card">' + facts([['Capacité d\'origine', n(B.design) + ' mWh'], ['Capacité actuelle', n(B.full) + ' mWh'], ['Cycles de charge', or(B.cycles)], ['Fabrication', or(B.made)], ['Fabricant', or(esc(B.maker))], ['Modèle', or(esc(B.name))], ['Charge actuelle', n(B.charge) + ' %']]) +
-    '<div class="note">' + (B.health >= 80 ? 'Batterie en bon état.' : B.health >= 60 ? 'Autonomie réduite d\'environ ' + n(100 - B.health) + ' %. Une batterie neuve sera à prévoir : à déduire du prix.' : 'Batterie très usée : autonomie faible, remplacement à prévoir rapidement.') + ' Source : powercfg /batteryreport.</div></div>'
-    : '<div class="card">Aucune batterie détectée. Si c\'est un portable, la batterie est absente ou débranchée.</div>');
+  var bh = num(B.health);
+  v += view('batterie', bPresent ? '<div class="hero"><div class="big num ' + vB.s + '">' + (u(bh, '%') || '—') + '</div><div class="cap">' + (bh != null ? 'de la capacité d\'origine — ' : '') + '<span class="' + vB.s + '">' + esc(vB.t.toLowerCase()) + '</span></div></div>' +
+    '<div class="card">' + facts([['Capacité d\'origine', or(u(B.design, 'mWh'))], ['Capacité actuelle', or(u(B.full, 'mWh'))], ['Cycles de charge', or(n(B.cycles))], ['Fabrication', or(e(B.made))], ['Fabricant', or(e(B.maker))], ['Modèle', or(e(B.name))], ['Technologie', esc(chem(B.chemistry))], ['Charge actuelle', u(B.charge, '%')]]) +
+    '<div class="note">' + (bh == null ? 'Capacité non lue : la santé de la batterie n\'a pas pu être calculée.' : bh >= 80 ? 'Batterie en bon état.' : bh >= 60 ? 'Autonomie réduite d\'environ ' + u(100 - bh, '%') + '. Une batterie neuve sera à prévoir : à déduire du prix.' : 'Batterie très usée : autonomie faible, remplacement à prévoir rapidement.') + ' Source : powercfg /batteryreport.</div></div>' +
+    // Plusieurs batteries (interne + amovible) : chiffres globaux ci-dessus, détail de chacune ici.
+    (arr(B.batteries).length > 1 ? arr(B.batteries).map(function (b, i) {
+      var h1 = num(b.health), lv1 = h1 == null ? 'na' : h1 >= 80 ? 'ok' : h1 >= 60 ? 'warn' : 'bad';
+      return '<div class="card mt"><h3>Batterie ' + (i + 1) + (txt(b.name) ? ' <span class="na">· ' + e(b.name) + '</span>' : '') + '</h3>' + facts([['Santé', h1 != null ? '<span class="' + lv1 + '">' + u(h1, '%') + '</span>' : na()], ['Capacité', [u(b.design, 'mWh'), u(b.full, 'mWh')].filter(Boolean).join(' → ') || na()], ['Cycles de charge', or(n(b.cycles))], ['Fabrication', or(e(b.made))], ['Fabricant', or(e(b.maker))]]) + '</div>';
+    }).join('') + '<div class="card mt"><div class="note" style="margin-top:0">Cette machine a ' + arr(B.batteries).length + ' batteries : la santé affichée en haut est celle de l\'ensemble. Vérifiez la batterie la plus usée.</div></div>' : '')
+    : '<div class="card">' + (bPresent === false ? 'Aucune batterie détectée. Si c\'est un portable, la batterie est absente ou débranchée.' : 'Les informations de la batterie n\'ont pas pu être lues.') + '</div>');
   // Disque
-  v += view('disque', disks.map(function (d) {
-    return '<div class="card" style="margin-bottom:14px"><h3>' + esc(d.name) + (d.system ? ' <span class="na">· disque système</span>' : '') + '</h3>' + facts([
-      ['Capacité', n(d.sizeGB) + ' Go'], ['Type', esc(d.bus) + (d.media && d.media !== 'Unspecified' ? ' · ' + esc(d.media) : '')], ['État SMART', d.health === 'Healthy' ? '<span class="ok">Bon</span>' : or(esc(d.health))],
-      ['Durée de vie consommée', d.wear != null ? n(d.wear) + ' %' : or(null)], ['Données écrites', d.writtenTB != null ? n(d.writtenTB, 1) + ' To' : or(null)], ['Heures d\'utilisation', d.hours ? n(d.hours) + ' h' : or(null)],
-      ['Allumages', d.cycles ? n(d.cycles) : or(null)], ['Arrêts brutaux', d.unsafe != null ? n(d.unsafe) : null], ['Erreurs', d.mediaErrors != null ? (d.mediaErrors > 0 ? '<span class="bad">' + n(d.mediaErrors) + '</span>' : '0') : null],
-      ['Température', d.temp ? d.temp + ' °C' : or(null)], d.readMB ? ['Lecture', n(d.readMB) + ' Mo/s'] : null]) + '</div>';
-  }).join('') + '<div class="card"><div class="note" style="margin-top:0">100 % de durée de vie consommée = l\'endurance prévue par le fabricant est atteinte, pas forcément une panne. Des erreurs ou un état SMART autre que « bon » sont en revanche un vrai signal d\'alerte.</div></div>');
+  // Sans droits administrateur, PCScope ne lit pas ces compteurs : ce n'est pas le disque qui ne les fournit pas.
+  var dNa = noAdmin ? 'droits administrateur nécessaires' : 'non fourni';
+  var anyWear = disks.some(function (d) { return num(d.wear) != null; });
+  v += view('disque', (disks.length ? disks.map(function (d) {
+    var sm = smart(d.health), me = num(d.mediaErrors), cw = num(d.critical);
+    // NVMe : bit 0x02 = température trop haute en ce moment (temporaire) ; les autres bits = vraie alerte du disque.
+    var crit = cw == null ? null : (cw & 0x3D) ? '<span class="bad">alerte signalée par le disque</span>' : (cw & 0x02) ? '<span class="warn">température trop haute en ce moment (alerte temporaire)</span>' : 'aucune';
+    return '<div class="card mb"><h3>' + (e(d.name) || 'Disque') + (d.system ? ' <span class="na">· disque système</span>' : '') + '</h3>' + facts([
+      ['Capacité', or(u(d.sizeGB, 'Go'))], ['Type', [e(d.bus), txt(d.media) && d.media !== 'Unspecified' ? e(d.media) : null].filter(Boolean).join(' · ') || na()],
+      ['État SMART', sm ? '<span class="' + sm[0] + '">' + esc(sm[1]) + '</span>' : na()], ['Alertes du disque', crit],
+      ['Durée de vie consommée', or(u(d.wear, '%'), dNa)], ['Données écrites', or(u(d.writtenTB, 'To', 1), dNa)], ['Heures d\'utilisation', or(u(d.hours, 'h'), dNa)],
+      ['Allumages', or(n(d.cycles), dNa)], ['Arrêts brutaux', n(d.unsafe)], ['Erreurs', me == null ? null : me > 0 ? '<span class="bad">' + n(me) + '</span>' : '0'],
+      ['Réserve disponible', u(d.spare, '%')], ['Température', or(u(d.temp, '°C'), dNa)], ['Lecture', u(d.readMB, 'Mo/s') || (noAdmin && d.system ? na(dNa) : null)]]) + '</div>';
+  }).join('') : '<div class="card mb na">Aucun disque n\'a pu être lu.</div>') +
+    '<div class="card"><div class="note" style="margin-top:0">' +
+    (noAdmin ? 'Relancez PCScope TRUST et acceptez la demande d\'autorisation de Windows pour lire l\'usure, les heures et la vitesse du disque. ' : '') +
+    (anyWear ? '100 % de durée de vie consommée = l\'endurance prévue par le fabricant est atteinte, pas forcément une panne. ' : '') +
+    'Des erreurs ou un état SMART autre que « bon » sont un vrai signal d\'alerte.</div></div>');
   // Chaleur
-  var samples = arr(H.samples).filter(function (s) { return s.perf != null && s.t < (H.seconds || 99) - 1; });
+  var hSec = num(H.seconds);
+  var samples = arr(H.samples).filter(function (s) { return num(s.perf) != null && num(s.t) != null && s.t < (hSec || 99) - 1; });
   var spark = '';
   if (samples.length > 2) {
-    var maxP = Math.max.apply(null, samples.map(function (s) { return s.perf; }).concat([120]));
-    var pts = samples.map(function (s, i) { return (i / (samples.length - 1) * 600).toFixed(1) + ',' + (70 - s.perf / maxP * 64).toFixed(1); }).join(' ');
+    // Marge en haut (×1,15) : une courbe qui reste au maximum ne se confond pas avec le bord du cadre.
+    var maxP = Math.max.apply(null, samples.map(function (s) { return num(s.perf); }).concat([110])) * 1.15;
+    var pts = samples.map(function (s, i) { return (i / (samples.length - 1) * 600).toFixed(1) + ',' + (70 - num(s.perf) / maxP * 64).toFixed(1); }).join(' ');
     var base = (70 - 100 / maxP * 64).toFixed(1);
-    spark = '<h3 style="margin-top:14px">Fréquence pendant le test</h3><svg class="spark" viewBox="0 0 600 72" preserveAspectRatio="none"><line x1="0" x2="600" y1="' + base + '" y2="' + base + '" stroke="var(--ink3)" stroke-dasharray="4 4" stroke-width="1"/><polyline points="' + pts + '" fill="none" stroke="var(--accent)" stroke-width="2"/></svg><div class="note" style="margin-top:4px">Pointillés = fréquence de base. Sous la ligne de façon durable = le processeur ralentit à cause de la chaleur.</div>';
+    var tEnd = num(samples[samples.length - 1].t);
+    spark = '<h3 style="margin-top:14px">Vitesse du processeur pendant le test</h3><svg class="spark" viewBox="0 0 600 72" preserveAspectRatio="none" role="img" aria-label="Courbe de la vitesse du processeur pendant le test"><line x1="0" x2="600" y1="' + base + '" y2="' + base + '" stroke="var(--ink3)" stroke-dasharray="4 4" stroke-width="1"/><polyline points="' + pts + '" fill="none" stroke="var(--accent)" stroke-width="2"/></svg>' +
+      '<div class="axis num"><span>' + u(num(samples[0].t), 's') + '</span><span>' + u(tEnd, 's') + '</span></div>' +
+      '<div class="note" style="margin-top:4px">Pointillés = fréquence de base. Sous la ligne de façon durable = le processeur ralentit à cause de la chaleur.</div>';
   }
-  v += view('chaleur', '<div class="card"><div class="temps num"><div><small>Au repos</small><b>' + (H.idle != null && !H.sensorStatic ? n(H.idle) + ' °C' : '—') + '</b></div><div><small>En charge</small><b class="' + V.heat.s + '">' + (H.max != null && !H.sensorStatic ? n(H.max) + ' °C' : '—') + '</b></div><div><small>Régime tenu</small><b class="' + (H.throttle ? 'bad' : '') + '">' + (H.sustainedPct != null ? n(H.sustainedPct) + ' %' : '—') + '</b></div></div>' +
-    '<div class="note" style="margin-top:0">' + (H.throttle ? 'Le processeur descend sous sa fréquence de base pendant le test : refroidissement insuffisant (ventilateur encrassé ou pâte thermique sèche). Réparation simple, à déduire du prix.' : H.sustainedPct != null ? 'Le processeur tient sa fréquence pendant ' + H.seconds + ' s de test : refroidissement correct. Une baisse après les premières secondes est normale (limite de consommation).' : 'Mesure impossible sur cette machine.') +
+  var during = hSec != null ? 'les ' + u(hSec, 's') + ' du test' : 'le test';
+  var thrAfter = num(H.throttleAfter) != null ? ' au bout de ' + u(H.throttleAfter, 's') : '';
+  var susTxt = H.throttle ? 'Ralentit' : num(H.sustainedPct) != null ? 'Stable' : null;
+  v += view('chaleur', '<div class="card"><div class="temps num"><div><small>Au repos</small><b>' + (u(hIdle, '°C') || '—') + '</b></div><div><small>En charge</small><b class="' + (hMax != null ? vH.s : '') + '">' + (u(hMax, '°C') || '—') + '</b></div><div><small>Vitesse en charge</small><b class="' + (H.throttle ? (thrBat ? 'na' : 'bad') : '') + '">' + (susTxt || '—') + '</b>' + (num(H.sustainedPct) != null ? '<em>' + u(H.sustainedPct, '%') + ' de la fréquence de base</em>' : '') + '</div></div>' +
+    '<div class="note" style="margin-top:0">' + (thrBat ? 'Le processeur passe sous sa fréquence de base' + thrAfter + ', mais le test a été fait sur batterie : Windows le bride volontairement. Ce n\'est pas une preuve de chauffe. Refaites le test sur secteur pour vérifier le refroidissement.' : H.throttle ? 'Le processeur passe sous sa fréquence de base' + thrAfter + ' : refroidissement insuffisant (ventilateur encrassé ou pâte thermique sèche). Réparation simple, à déduire du prix.' : num(H.sustainedPct) != null ? 'Le processeur tient sa vitesse pendant ' + during + ' : refroidissement correct. Au-dessus de 100 %, il dépasse sa fréquence de base (mode turbo). Une baisse après les premières secondes est normale (limite de consommation).' : 'Mesure impossible sur cette machine.') +
     ' La température vient de la sonde générale de Windows (carte mère) : elle est plus basse que celle du processeur lui-même. Le signal le plus fiable est le ralentissement.' + (H.sensorStatic ? ' La sonde de température de ce PC renvoie une valeur fixe : elle n\'est pas utilisée.' : '') + '</div>' + spark + '</div>');
   // Processeur
-  v += view('processeur', '<div class="card">' + facts([['Modèle', esc(C.name)], ['Cœurs / threads', C.cores + ' / ' + C.threads], ['Fréquence de base', n(C.baseMHz / 1000, 2) + ' GHz'], ['Résultat du test', n(C.score) + ' M op/s'], ['Score', S.perfParts.cpu != null ? n(S.perfParts.cpu) + ' / 100' : null]]) +
+  v += view('processeur', '<div class="card">' + facts([['Modèle', or(esc(fullCpu(C.name)))], ['Cœurs / threads', n(C.cores) && n(C.threads) ? n(C.cores) + ' / ' + n(C.threads) : na()], ['Fréquence de base', or(num(C.baseMHz) ? u(num(C.baseMHz) / 1000, 'GHz', 2) : null)], ['Résultat du test', or(u(C.score, 'M op/s'), 'non mesuré')], ['Score', u(pp.cpu, '/ 100')]]) +
     '<div class="note">Vérifiez que le modèle correspond à l\'annonce du vendeur.</div></div>');
   // Mémoire
-  v += view('memoire', '<div class="card" style="margin-bottom:14px">' + facts([['Quantité', n(RAM.totalGB) + ' Go'], ['Type', or(esc(RAM.type))], ['Fréquence', RAM.speed ? RAM.speed + ' MHz' : or(null)], ['Emplacements', RAM.slots ? RAM.used + ' utilisé' + (RAM.used > 1 ? 's' : '') + ' sur ' + RAM.slots : or(null)], ['Débit mesuré', n(RAM.bandwidth, 1) + ' Go/s']]) + '</div>' +
-    arr(RAM.modules).map(function (m) { return '<div class="card" style="margin-bottom:14px"><h3>' + esc(m.slot || 'Barrette') + '</h3>' + facts([['Taille', n(m.sizeGB) + ' Go'], ['Fabricant', or(esc(m.maker))], ['Référence', m.part ? '<span class="mono">' + esc(m.part) + '</span>' : or(null)], ['N° de série', m.serial ? '<span class="mono">' + esc(m.serial) + '</span>' : or(null)]]) + '</div>'; }).join('') +
-    '<div class="card"><div class="note" style="margin-top:0">' + (RAM.used === 1 && RAM.slots > 1 ? 'Une seule barrette : la mémoire tourne en simple canal, un peu plus lente. Ajouter une barrette identique améliore les performances.' : 'Les erreurs de mémoire ne sont pas testées ici (il faut redémarrer sur Memtest86+, au moins 30 min).') + '</div></div>');
+  var used = num(RAM.used), slots = num(RAM.slots);
+  v += view('memoire', '<div class="card mb">' + facts([['Quantité', or(u(RAM.totalGB, 'Go'))], ['Type', or(e(RAM.type))], ['Fréquence', or(u(RAM.speed, 'MHz'))], ['Emplacements', used != null && slots ? n(used) + ' utilisé' + (used > 1 ? 's' : '') + ' sur ' + n(slots) : na()], ['Débit mesuré', or(u(RAM.bandwidth, 'Go/s', 1), 'non mesuré')]]) + '</div>' +
+    arr(RAM.modules).map(function (m) { return '<div class="card mb"><h3>' + (esc(slotFr(m.slot)) || 'Barrette') + '</h3>' + facts([['Taille', or(u(m.sizeGB, 'Go'))], ['Fréquence', u(m.speed, 'MHz')], ['Fabricant', or(e(m.maker))], ['Référence', txt(m.part) ? '<span class="mono">' + e(m.part) + '</span>' : na()], ['N° de série', txt(m.serial) ? '<span class="mono">' + e(m.serial) + '</span>' : na()]]) + '</div>'; }).join('') +
+    '<div class="card"><div class="note" style="margin-top:0">' + (used === 1 && slots > 1 ? 'Une seule barrette : la mémoire tourne en simple canal, un peu plus lente. Ajouter une barrette identique améliore les performances. ' : '') + 'Les erreurs de mémoire ne sont pas testées ici (il faut redémarrer sur Memtest86+, au moins 30 min).</div></div>');
   // Graphique
-  v += view('graphique', gpus.map(function (g) { return '<div class="card" style="margin-bottom:14px"><h3>' + esc(g.name) + '</h3>' + facts([['Type', g.dedicated ? 'Carte dédiée' : 'Intégrée'], ['Mémoire vidéo', g.vramGB ? n(g.vramGB, 1) + ' Go' : or(null)], ['Pilote', or(esc(g.driver))], ['Performance estimée', g.estimate + ' / 100']]) + '</div>'; }).join('') +
+  v += view('graphique', (gpus.length ? gpus.map(function (g) { return '<div class="card mb"><h3>' + (esc(fullGpu(g.name)) || 'Carte graphique') + '</h3>' + facts([['Type', g.dedicated ? 'Carte dédiée' : 'Intégrée au processeur'], ['Mémoire vidéo', g.dedicated ? or(u(g.vramGB, 'Go', num(g.vramGB) % 1 ? 1 : 0)) : 'partagée avec la mémoire vive'], ['Pilote', or(e(g.driver))], ['Performance estimée', or(u(g.estimate, '/ 100'), 'non estimée')]]) + '</div>'; }).join('') : '<div class="card mb na">Aucune carte graphique n\'a pu être lue.</div>') +
     '<div class="card"><div class="note" style="margin-top:0">Estimation d\'après le modèle, pas un test. Vérifiez que la carte annoncée par le vendeur apparaît bien ici.</div></div>');
   // Écran et ports
   var scr = arr(D.screens);
-  v += view('ecran', '<div class="card" style="margin-bottom:14px"><h3>Écran</h3>' + facts([['Résolution', D.display && D.display.resX ? D.display.resX + ' × ' + D.display.resY : or(null)], ['Fréquence', D.display && D.display.hz ? D.display.hz + ' Hz' : or(null)]].concat(scr.map(function (s, i) { return ['Écran ' + (i + 1), [esc(s.name || s.code), s.inches ? n(s.inches, 1) + ' pouces' : null, s.year ? 'fabriqué en ' + s.year : null].filter(Boolean).join(' · ') || or(null)]; }))) + '</div>' +
-    '<div class="card" style="margin-bottom:14px"><h3>Réseau et équipements</h3>' + facts([['Wi-Fi', arr(IO.wifi).length ? esc(arr(IO.wifi)[0].name) : '<span class="warn">non détecté</span>'], ['Ethernet', arr(IO.ethernet).length ? esc(arr(IO.ethernet)[0]) : 'non'], ['Bluetooth', IO.bluetooth ? 'oui' : 'non détecté'], ['Webcam', arr(IO.webcam).length ? esc(arr(IO.webcam)[0]) : '<span class="warn">non détectée</span>'], ['Lecteur d\'empreinte', IO.fingerprint ? 'oui' : 'non'], ['Lecteur de carte SD', IO.cardReader ? 'oui' : 'non'], ['Thunderbolt / USB4', IO.thunderbolt ? 'oui' : 'non'], ['Contrôleurs USB', IO.usbControllers || or(null)]]) + '</div>' +
-    '<div class="card"><div class="note" style="margin-top:0">Le port USB de la clé fonctionne. Testez les autres ports en y branchant la clé, et vérifiez l\'écran sur une image blanche puis noire (pixels morts, taches).</div></div>');
+  var ioRows = IO ? [['Wi-Fi', arr(IO.wifi).length ? e(arr(IO.wifi)[0].name || arr(IO.wifi)[0]) || 'oui' : '<span class="warn">non détecté</span>'], ['Ethernet', arr(IO.ethernet).length ? e(arr(IO.ethernet)[0]) || 'oui' : 'non'], ['Bluetooth', or(yn(IO.bluetooth, 'oui', 'non détecté'))],
+    ['Webcam', arr(IO.webcam).length ? e(arr(IO.webcam)[0]) || 'oui' : '<span class="warn">non détectée</span>'], ['Lecteur d\'empreinte', yn(IO.fingerprint, 'oui', 'non')], ['Lecteur de carte SD', yn(IO.cardReader, 'oui', 'non')], ['Thunderbolt / USB4', yn(IO.thunderbolt, 'oui', 'non')], ['Contrôleurs USB', or(n(IO.usbControllers))]] : null;
+  v += view('ecran', '<div class="card mb"><h3>Écran</h3>' + facts([['Résolution de l\'affichage principal', or(resTxt)], ['Fréquence de l\'affichage principal', or(u(hz, 'Hz'))]].concat(scr.map(function (s, i) {
+      return [scr.length > 1 ? 'Écran ' + (i + 1) : 'Dalle', [[e(s.maker), e(s.name || s.code)].filter(Boolean).join(' '), u(s.inches, 'pouces', num(s.inches) % 1 ? 1 : 0), s.internal === true ? 'intégré' : s.internal === false ? 'externe' : null, num(s.year) ? 'fabriqué en ' + s.year : null].filter(Boolean).join(' · ') || na()]; }))) + '</div>' +
+    '<div class="card mb tools-card"><h3>Tests à faire sur place</h3><div class="tools">' +
+      '<div class="tool"><b>Pixels morts et taches</b><p>L\'écran passe en plein écran et affiche des couleurs unies. Regardez de près : un point qui ne change pas de couleur est un pixel mort.' + (scr.some(function (s) { return s.internal === false; }) ? ' Un écran externe est branché : lancez le test sur l\'écran du portable.' : '') + '</p><button type="button" class="btn fill" id="scr-go">Tester l\'écran</button></div>' +
+      '<div class="tool"><b>Clavier</b><p>Appuyez sur chaque touche : elle s\'allume sur le schéma. Une touche qui reste éteinte est peut-être défectueuse. Rien n\'est enregistré.</p><button type="button" class="btn fill" id="kb-go" aria-expanded="false" aria-controls="kb">Tester le clavier</button></div>' +
+    '</div><div class="kb" id="kb" hidden></div></div>' +
+    '<div class="card mb"><h3>Réseau et équipements</h3>' + (ioRows ? facts(ioRows) : '<p class="na">Les équipements n\'ont pas pu être lus.</p>') + '</div>' +
+    '<div class="card"><div class="note" style="margin-top:0">Le port USB de la clé fonctionne. Testez les autres ports en y branchant la clé, et essayez aussi la prise casque et les haut-parleurs.</div></div>');
   // Pièces
-  var partRows = [['Machine', '<span class="mono">' + esc(M.serial || '—') + '</span>'], M.sku ? ['Référence usine (SKU)', '<span class="mono">' + esc(M.sku) + '</span>'] : null, ['Carte mère', '<span class="mono">' + esc([M.board && M.board.product, M.board && M.board.serial].filter(Boolean).join(' · ') || '—') + '</span>']];
-  disks.forEach(function (d) { partRows.push(['Disque', '<span class="mono">' + esc(d.name) + (d.serial ? ' · ' + esc(d.serial) : '') + '</span>']); });
-  arr(RAM.modules).forEach(function (m) { partRows.push(['Mémoire ' + esc(m.slot || ''), '<span class="mono">' + esc(m.part || '—') + (m.serial ? ' · ' + esc(m.serial) : '') + '</span>']); });
-  if (B.present) partRows.push(['Batterie', '<span class="mono">' + esc([B.maker, B.name, B.serial].filter(Boolean).join(' · ')) + '</span>']);
-  scr.forEach(function (s) { partRows.push(['Écran', '<span class="mono">' + esc([s.maker, s.code, s.serial].filter(Boolean).join(' · ')) + '</span>']); });
-  v += view('pieces', '<div class="hero"><div class="big mono" style="font-size:38px;letter-spacing:0">' + esc(M.serial || 'Non fourni') + '</div><div class="cap">N° de série / service tag de la machine</div></div><div class="card">' + facts(partRows) +
-    '<div class="note">Comparez ces pièces à la configuration d\'usine sur le site officiel du fabricant. Le lien ne s\'ouvre que si vous cliquez (connexion Internet nécessaire).</div>' +
-    '<div class="foot" style="justify-content:flex-start"><button class="btn" id="copy">Copier le n° de série</button>' + (M.supportUrl ? '<a class="btn fill" href="' + esc(M.supportUrl) + '" target="_blank" rel="noopener noreferrer">Ouvrir le site ' + esc(M.brand) + ' ↗</a>' : '') + '</div></div>');
+  var partRows = [['Machine', '<span class="mono">' + (e(M.serial) || '—') + '</span>'], txt(M.sku) ? ['Référence usine (SKU)', '<span class="mono">' + e(M.sku) + '</span>'] : null, ['Carte mère', '<span class="mono">' + (esc([M.board && txt(M.board.product), M.board && txt(M.board.serial)].filter(Boolean).join(' · ')) || '—') + '</span>']];
+  disks.forEach(function (d) { partRows.push(['Disque', '<span class="mono">' + (esc([txt(d.name), txt(d.serial)].filter(Boolean).join(' · ')) || '—') + '</span>']); });
+  arr(RAM.modules).forEach(function (m) { partRows.push(['Mémoire' + (slotFr(m.slot) ? ' · ' + esc(slotFr(m.slot)) : ''), '<span class="mono">' + (esc([txt(m.part), txt(m.serial)].filter(Boolean).join(' · ')) || '—') + '</span>']); });
+  if (bPresent) partRows.push(['Batterie', '<span class="mono">' + (esc([txt(B.maker), txt(B.name), txt(B.serial)].filter(Boolean).join(' · ')) || '—') + '</span>']);
+  // Écran externe branché : ce n'est pas une pièce du PC, il n'est pas listé ici.
+  scr.filter(function (s) { return s.internal !== false; }).forEach(function (s) { partRows.push(['Écran', '<span class="mono">' + (esc([txt(s.maker), txt(s.code), txt(s.serial)].filter(Boolean).join(' · ')) || '—') + '</span>']); });
+  var supUrl = txt(M.supportUrl);
+  if (supUrl && !/^https:\/\//i.test(supUrl)) supUrl = null;
+  // Seul le lien Dell contient le n° de série : il est alors transmis au site de Dell (au clic seulement).
+  var supSerial = supUrl && txt(M.serial) && supUrl.indexOf(encodeURIComponent(txt(M.serial))) >= 0;
+  v += view('pieces', '<div class="hero"><div class="big mono" style="font-size:38px;letter-spacing:0">' + (e(M.serial) || 'Non fourni') + '</div><div class="cap">N° de série de la machine</div></div><div class="card">' + facts(partRows) +
+    '<div class="note">Comparez ces pièces à la configuration d\'usine sur le site officiel du fabricant.' + (supUrl ? ' Le lien ne s\'ouvre que si vous cliquez (connexion Internet nécessaire)' + (supSerial ? ' ; le n° de série de la machine est alors transmis au site ' + (e(M.brand) || 'du fabricant') + '.' : '.') : '') +
+    (scr.some(function (s) { return s.internal === false; }) ? ' Un écran externe était branché pendant l\'analyse : il n\'est pas compté comme une pièce du PC.' : '') + '</div>' +
+    '<div class="foot" style="justify-content:flex-start"><button type="button" class="btn" id="copy"' + (txt(M.serial) ? '' : ' disabled') + '>Copier le n° de série</button>' + (supUrl ? '<a class="btn fill" href="' + esc(supUrl) + '" target="_blank" rel="noopener noreferrer">Ouvrir le site ' + (e(M.brand) || 'du fabricant') + ' ↗</a>' : '') + '</div></div>');
   // Âge
-  v += view('age', '<div class="card">' + facts([['Âge estimé', A.years != null ? 'environ ' + n(A.years, 1) + ' ans' : or(null)], ['BIOS', or(A.biosDate) + (A.biosVersion ? ' <span class="na">· version ' + esc(A.biosVersion) + '</span>' : '')], ['Batterie fabriquée', or(A.batteryDate)], ['Windows installé le', or(A.installDate)]]) +
+  var instDays = num(A.installDays);
+  v += view('age', '<div class="card">' + facts([['Âge estimé', or(num(A.years) != null ? 'environ ' + u(A.years, num(A.years) >= 1.95 ? 'ans' : 'an', 1) : null)], ['BIOS', or(e(A.biosDate)) + (txt(A.biosVersion) ? ' <span class="na">· version ' + e(A.biosVersion) + '</span>' : '')], ['Batterie fabriquée', or(e(A.batteryDate))], ['Windows installé le', or(e(A.installDate))]]) +
     '<div class="note">' + (A.diskOlderThanMachine ? '<span class="warn">Le disque a plus d\'heures d\'utilisation que l\'âge de la machine : il vient probablement d\'un autre PC.</span> ' : '') +
-    (A.installDays != null && A.installDays < 30 ? 'Windows a été réinstallé il y a moins d\'un mois : normal chez un revendeur, mais l\'historique est effacé. ' : '') + 'La date du BIOS est celle de sa dernière mise à jour : la machine peut être plus ancienne.</div></div>');
+    (instDays != null && instDays < 30 ? 'Windows a été réinstallé il y a moins d\'un mois : normal chez un revendeur, mais l\'historique est effacé. ' : '') + 'La date du BIOS est celle de sa dernière mise à jour : la machine peut être plus ancienne.</div></div>');
   // Windows
-  v += view('windows', '<div class="card">' + facts([['Édition', esc(W.edition)], ['Version', esc(W.version) + ' (build ' + esc(W.build) + ')'], ['Activation', W.activated ? '<span class="ok">activé</span>' : '<span class="bad">non activé</span>'], ['Type de licence', or(esc(W.channel))], ['Licence d\'origine (BIOS)', or(esc(W.biosKey), 'aucune')]]) +
-    '<div class="note">' + (W.kms ? '<span class="warn">Activation par serveur KMS sur un PC personnel : c\'est souvent un activateur pirate. Demandez une vraie licence.</span> ' : '') + (!W.activated ? 'Sans activation, certaines options sont bloquées et un message s\'affiche. Demandez une licence ou une baisse de prix.' : '') + '</div></div>');
+  var wVer = [e(W.version), txt(W.build) ? '(build ' + e(W.build) + ')' : null].filter(Boolean).join(' ');
+  // Édition d'usine (clé du BIOS) différente de l'édition installée : la licence installée a été ajoutée à part.
+  var edNow = edKind(W.edition), edBios = txt(W.biosKey) ? edKind(txt(W.biosKey).replace(/^\[[^\]]*\]\s*/, '').split(/\s+/)[0]) : null;
+  var edNote = edNow && edBios && edNow !== edBios ? 'Windows ' + ED_FR[edNow] + ' est activé par une licence ajoutée ; la licence d\'usine de ce PC est Windows ' + ED_FR[edBios] + '. Après une réinitialisation, la machine repassera en ' + ED_FR[edBios] + ', sauf si le vendeur fournit la clé. ' : '';
+  var O = D.owner || null;
+  var ownRows = O ? [
+    ['Gestion par une entreprise (Intune, Autopilot)', O.mdm || O.autopilot ? '<span class="bad">oui</span>' : 'non détectée'],
+    ['Compte professionnel (Microsoft Entra ID)', O.azureAd ? '<span class="warn">relié</span>' : 'non'],
+    ['Domaine d\'entreprise', O.domain ? '<span class="warn">relié</span>' + (txt(O.domainName) ? ' · ' + e(O.domainName) : '') : 'non'],
+    txt(O.tenant) ? ['Organisation', e(O.tenant)] : null,
+    ['Chiffrement BitLocker', O.bitlocker === true ? 'activé' : O.bitlocker === false ? 'désactivé' : na(noAdmin ? 'non vérifié sans droits administrateur' : 'non vérifié')]] : null;
+  var ownNote = !O ? '' : (O.mdm || O.autopilot) ? '<span class="bad">Ce PC est encore géré par une entreprise : après une réinitialisation, il demandera la connexion de cette entreprise et restera bloqué. Demandez au vendeur de le faire retirer de la gestion (Intune / Autopilot) avant l\'achat.</span> '
+    : (O.azureAd || O.domain) ? '<span class="warn">Ce PC est relié à une entreprise. Demandez au vendeur de le délier (ou de le réinitialiser) devant vous avant l\'achat.</span> ' : 'Aucune gestion d\'entreprise détectée sur ce PC. ';
+  if (O && O.bitlocker === true) ownNote += 'Le disque est chiffré par BitLocker : sa clé de récupération est liée au compte du vendeur. Faites réinitialiser le PC avant l\'achat pour repartir avec votre propre compte. ';
+  v += view('windows', '<div class="card mb">' + facts([['Édition', or(esc((txt(W.edition) || '').replace('Microsoft ', '')))], ['Version', or(wVer)], ['Activation', W.activated === true ? '<span class="ok">activé</span>' : W.activated === false ? '<span class="bad">non activé</span>' : na('non vérifiée')], ['Type de licence', or(esc(chanFr(W.channel)))], ['Licence d\'origine (BIOS)', or(esc(biosKeyFr(W.biosKey)), D.windows ? 'aucune' : 'non fourni')]]) +
+    '<div class="note">' + (W.kms ? '<span class="warn">Activation par serveur KMS sur un PC personnel : c\'est souvent un activateur pirate. Demandez une vraie licence.</span> ' : '') + (W.activated === false ? 'Sans activation, certaines options sont bloquées et un message s\'affiche. Demandez une licence ou une baisse de prix. ' : W.activated === true && !W.kms ? 'Windows est activé. ' : '') + edNote + '</div></div>' +
+    '<div class="card"><h3>Propriété et verrouillage</h3>' + (ownRows ? facts(ownRows) : '<p class="na">Non vérifié.</p>') +
+    '<div class="note">' + ownNote + 'Lu sur ce PC, sans connexion Internet.</div></div>');
 
-  app.innerHTML = header() + r + v;
+  app.innerHTML = header() + r + v +
+    '<div class="scr" id="scr" hidden tabindex="-1" role="dialog" aria-modal="true" aria-label="Test de l\'écran"><div class="scr-tip" id="scr-tip"><b>Test de l\'écran</b><span class="scr-help">Cliquez ou appuyez sur → pour la couleur suivante, ← pour revenir. Échap pour quitter.</span><span class="scr-n" id="scr-n"></span></div></div>';
 
   // ---------- comportements ----------
-  function show(k) { if (!k || !document.getElementById('v-' + k)) k = 'resume'; [].forEach.call(document.querySelectorAll('.view'), function (e) { e.classList.toggle('on', e.id === 'v-' + k); }); window.scrollTo(0, 0); }
-  function route() { show((location.hash || '#').slice(1)); }
+  var current = null;
+  function show(k, focus) {
+    if (!k || !document.getElementById('v-' + k)) k = 'resume';
+    if (k !== 'ecran') kbStop();
+    [].forEach.call(document.querySelectorAll('.view'), function (el) { el.classList.toggle('on', el.id === 'v-' + k); });
+    window.scrollTo(0, 0);
+    if (focus && current !== null) { var h = document.getElementById('h-' + k); if (h) try { h.focus({ preventScroll: true }); } catch (err) { h.focus(); } }
+    current = k;
+    document.title = 'PCScope TRUST — ' + (k === 'resume' ? (brandModel || 'rapport') : labels[k] + (brandModel ? ' · ' + brandModel : ''));
+  }
+  function route() { show((location.hash || '#').slice(1), true); }
   // Navigation interne sans dépendre de l'URL (fonctionne aussi hors fichier local).
-  document.addEventListener('click', function (e) {
-    var a = e.target.closest ? e.target.closest('a[href^="#"]') : null;
+  document.addEventListener('click', function (ev) {
+    var a = ev.target.closest ? ev.target.closest('a[href^="#"]') : null;
     if (!a) return;
-    e.preventDefault();
+    ev.preventDefault();
     var k = a.getAttribute('href').slice(1);
     try { history.pushState(null, '', '#' + k); } catch (err) {}
-    show(k);
+    show(k, true);
   });
-  window.addEventListener('popstate', route); window.addEventListener('hashchange', route); route();
-  function theme(t) { document.body.className = t; [].forEach.call(document.querySelectorAll('[data-theme]'), function (b) { b.classList.toggle('on', b.getAttribute('data-theme') === t); }); try { localStorage.setItem('pcs-theme', t); } catch (e) {} }
-  var saved = null; try { saved = localStorage.getItem('pcs-theme'); } catch (e) {}
+  window.addEventListener('popstate', route); window.addEventListener('hashchange', route);
+
+  function theme(t) {
+    if (t !== 'light' && t !== 'dark') t = 'dark';
+    document.body.className = t;
+    [].forEach.call(document.querySelectorAll('[data-theme]'), function (b) { var on = b.getAttribute('data-theme') === t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    try { localStorage.setItem('pcs-theme', t); } catch (err) {}
+  }
+  var saved = null; try { saved = localStorage.getItem('pcs-theme'); } catch (err) {}
   theme(saved || 'dark');
   [].forEach.call(document.querySelectorAll('[data-theme]'), function (b) { b.onclick = function () { theme(b.getAttribute('data-theme')); }; });
-  document.getElementById('pdf').onclick = function () { var t = document.body.className; theme('light'); setTimeout(function () { window.print(); theme(t); }, 50); };
+  // L'impression force le thème clair (règles @media print) et affiche toutes les sections.
+  document.getElementById('pdf').onclick = function () { window.print(); };
+
+  function copyText(t, done) {
+    function fallback() {
+      var ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      var ok = false; try { ok = document.execCommand('copy'); } catch (err) {}
+      document.body.removeChild(ta);
+      if (ok) done(); else window.prompt('Copiez ce texte :', t);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, fallback); else fallback();
+  }
   // Résumé texte sans numéro de série, à envoyer par message pour calibrer les scores.
   document.getElementById('share').onclick = function () {
-    function x(v, d) { return v == null ? '?' : n(v, d); }
+    function x(val, d) { return n(val, d) || '?'; }
     var t = [
-      'PCScope TRUST v' + D.version + ' : résumé de test',
-      'PC : ' + (M.brand || '') + ' ' + (M.model || '') + (A.years != null ? ' (environ ' + x(A.years, 0) + ' ans)' : ''),
-      'Processeur : ' + (C.name || '?') + ' · Mémoire : ' + x(RAM.totalGB) + ' Go ' + (RAM.type || '') + ' · Graphique : ' + (gpu.name || '?'),
-      'Disque : ' + (disk.name || '?') + ' · ' + x(disk.sizeGB) + ' Go',
+      'PCScope TRUST' + (txt(D.version) ? ' v' + txt(D.version) : '') + ' : résumé de test',
+      'PC : ' + (brandModel || '?') + (num(A.years) != null ? ' (' + yearsTxt(A.years) + ')' : ''),
+      'Processeur : ' + (txt(C.name) || '?') + ' · Mémoire : ' + x(RAM.totalGB) + ' Go ' + (txt(RAM.type) || '') + ' · Graphique : ' + (txt(gpu.name) || '?'),
+      'Disque : ' + (txt(disk.name) || '?') + ' · ' + x(disk.sizeGB) + ' Go' + (disks.length > 1 ? ' (+' + (disks.length - 1) + ')' : ''),
       'Usure ' + x(S.wear) + '/100 (batterie ' + x(wp.battery) + ', disque ' + x(wp.disk) + ', chaleur ' + x(wp.heat) + ', âge ' + x(wp.age) + ')',
       'Performance ' + x(S.perf) + '/100 (processeur ' + x(pp.cpu) + ', mémoire ' + x(pp.memory) + ', disque ' + x(pp.disk) + ', graphique ' + x(pp.gpu) + ')',
       'Mesures : processeur ' + x(C.score) + ' M op/s · mémoire ' + x(RAM.bandwidth, 1) + ' Go/s · lecture ' + x(disk.readMB) + ' Mo/s · chaleur ' + x(H.idle) + ' → ' + x(H.max) + ' °C · régime tenu ' + x(H.sustainedPct) + ' %' + (H.throttle ? ' (ralentit)' : ''),
-      'Batterie : ' + (B.present ? x(B.health) + ' % · ' + (B.cycles ? B.cycles + ' cycles' : 'cycles non fournis') : 'absente') + ' · Disque : ' + (disk.wear != null ? disk.wear + ' % d\'usure' : 'usure ?') + (disk.writtenTB != null ? ', ' + x(disk.writtenTB, 1) + ' To écrits' : '') + (disk.hours ? ', ' + x(disk.hours) + ' h' : ''),
-      'Verdict : ' + vd.t + ' · Contrôles ' + D.checksDone + '/' + D.checksTotal + ' · Secteur : ' + (D.onAC ? 'oui' : 'non') + ' · Admin : ' + (D.admin ? 'oui' : 'non')
-    ].join('\n');
+      'Batterie : ' + (bPresent ? x(B.health) + ' % · ' + (pl(B.cycles, 'cycle', 'cycles') || 'cycles non fournis') : bPresent === false ? 'absente' : '?') + ' · Disque : ' + (dWear != null ? x(dWear) + ' % d\'usure' : 'usure ?') + (num(disk.writtenTB) != null ? ', ' + x(disk.writtenTB, 1) + ' To écrits' : '') + (num(disk.hours) ? ', ' + x(disk.hours) + ' h' : ''),
+      'Verdict : ' + vd.t + ' · Contrôles ' + x(cDone) + '/' + x(cTot) + ' · Secteur : ' + (D.onAC === true ? 'oui' : D.onAC === false ? 'non' : '?') + ' · Admin : ' + (D.admin === true ? 'oui' : D.admin === false ? 'non' : '?') + (errs.length ? ' · Étapes incomplètes : ' + errs.map(function (y) { return y.step; }).join(', ') : '')
+    ].join('\n').replace(/ | /g, ' ');
     var btn = this;
-    function done() { btn.textContent = 'Résumé copié'; }
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, fallback); else fallback();
-    function fallback() { var ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) { alert(t); } document.body.removeChild(ta); }
+    copyText(t, function () { btn.textContent = 'Résumé copié'; });
   };
-  var cp = document.getElementById('copy'); if (cp) cp.onclick = function () { var s = M.serial || ''; if (navigator.clipboard) navigator.clipboard.writeText(s); cp.textContent = 'Copié : ' + s; };
-  document.title = 'PCScope TRUST — ' + (M.brand || '') + ' ' + (M.model || '');
+  var cp = document.getElementById('copy');
+  if (cp && txt(M.serial)) cp.onclick = function () { copyText(txt(M.serial), function () { cp.textContent = 'Copié : ' + txt(M.serial); }); };
+
+  // ---------- Test de l'écran ----------
+  var COLORS = [['#FFFFFF', 'Blanc'], ['#000000', 'Noir'], ['#FF0000', 'Rouge'], ['#00FF00', 'Vert'], ['#0000FF', 'Bleu'], ['#808080', 'Gris']];
+  var scrEl = document.getElementById('scr'), tip = document.getElementById('scr-tip'), tipN = document.getElementById('scr-n'), scrBtn = document.getElementById('scr-go');
+  var si = 0, tipTimer = null;
+  function fsEl() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function scrPaint(first) {
+    scrEl.style.background = COLORS[si][0];
+    tipN.textContent = COLORS[si][1] + ' · ' + (si + 1) + ' / ' + COLORS.length;
+    tip.classList.remove('off');
+    tip.classList.toggle('short', !first);
+    clearTimeout(tipTimer);
+    tipTimer = setTimeout(function () { tip.classList.add('off'); }, first ? 4000 : 1200);
+  }
+  function scrStep(d) { si = (si + d + COLORS.length) % COLORS.length; scrPaint(false); }
+  function scrOpen() {
+    kbStop();
+    si = 0; scrEl.hidden = false; document.body.classList.add('noscroll'); scrPaint(true);
+    var rf = scrEl.requestFullscreen || scrEl.webkitRequestFullscreen;
+    if (rf) { try { var p = rf.call(scrEl); if (p && p.catch) p.catch(function () {}); } catch (err) {} }
+    try { scrEl.focus({ preventScroll: true }); } catch (err) { scrEl.focus(); }
+  }
+  function scrClose() {
+    if (scrEl.hidden) return;
+    scrEl.hidden = true; document.body.classList.remove('noscroll'); clearTimeout(tipTimer);
+    if (fsEl()) { var x = document.exitFullscreen || document.webkitExitFullscreen; if (x) { try { var p = x.call(document); if (p && p.catch) p.catch(function () {}); } catch (err) {} } }
+    if (scrBtn) scrBtn.focus();
+  }
+  if (scrBtn) scrBtn.onclick = scrOpen;
+  scrEl.addEventListener('click', function () { scrStep(1); });
+  scrEl.addEventListener('contextmenu', function (ev) { ev.preventDefault(); scrStep(-1); });
+  function onFs() { if (!fsEl() && !scrEl.hidden) scrClose(); }
+  document.addEventListener('fullscreenchange', onFs); document.addEventListener('webkitfullscreenchange', onFs);
+
+  // ---------- Test du clavier (disposition AZERTY, repérée par la position physique des touches) ----------
+  var KB = [
+    [['Escape', 'Échap', 1.5], ['F1', 'F1'], ['F2', 'F2'], ['F3', 'F3'], ['F4', 'F4'], ['F5', 'F5'], ['F6', 'F6'], ['F7', 'F7'], ['F8', 'F8'], ['F9', 'F9'], ['F10', 'F10'], ['F11', 'F11'], ['F12', 'F12'], ['Delete', 'Suppr', 1.5]],
+    [['Backquote', '²'], ['Digit1', '1'], ['Digit2', '2'], ['Digit3', '3'], ['Digit4', '4'], ['Digit5', '5'], ['Digit6', '6'], ['Digit7', '7'], ['Digit8', '8'], ['Digit9', '9'], ['Digit0', '0'], ['Minus', ')'], ['Equal', '='], ['Backspace', 'Retour arrière', 2]],
+    [['Tab', 'Tab', 1.5], ['KeyQ', 'A'], ['KeyW', 'Z'], ['KeyE', 'E'], ['KeyR', 'R'], ['KeyT', 'T'], ['KeyY', 'Y'], ['KeyU', 'U'], ['KeyI', 'I'], ['KeyO', 'O'], ['KeyP', 'P'], ['BracketLeft', '^'], ['BracketRight', '$'], ['Enter', 'Entrée', 1.5]],
+    [['CapsLock', 'Verr. maj', 1.75], ['KeyA', 'Q'], ['KeyS', 'S'], ['KeyD', 'D'], ['KeyF', 'F'], ['KeyG', 'G'], ['KeyH', 'H'], ['KeyJ', 'J'], ['KeyK', 'K'], ['KeyL', 'L'], ['Semicolon', 'M'], ['Quote', 'ù'], ['Backslash', '*'], ['Enter', '', 1.25]],
+    [['ShiftLeft', 'Maj', 1.25], ['IntlBackslash', '<'], ['KeyZ', 'W'], ['KeyX', 'X'], ['KeyC', 'C'], ['KeyV', 'V'], ['KeyB', 'B'], ['KeyN', 'N'], ['KeyM', ','], ['Comma', ';'], ['Period', ':'], ['Slash', '!'], ['ShiftRight', 'Maj', 2.75]],
+    [['ControlLeft', 'Ctrl', 1.25], ['MetaLeft', 'Windows', 1.25], ['AltLeft', 'Alt', 1.25], ['Space', 'Espace', 3.75], ['AltRight', 'Alt Gr', 1.25], ['ContextMenu', 'Menu'], ['ControlRight', 'Ctrl', 1.25], ['ArrowLeft', '←'], ['ArrowUp', '↑'], ['ArrowDown', '↓'], ['ArrowRight', '→']]
+  ];
+  var KX = [['Insert', 'Inser'], ['Home', 'Début'], ['End', 'Fin'], ['PageUp', 'Page préc.'], ['PageDown', 'Page suiv.'], ['PrintScreen', 'Impr. écran'], ['NumLock', 'Verr. num'],
+    ['Numpad0', '0'], ['Numpad1', '1'], ['Numpad2', '2'], ['Numpad3', '3'], ['Numpad4', '4'], ['Numpad5', '5'], ['Numpad6', '6'], ['Numpad7', '7'], ['Numpad8', '8'], ['Numpad9', '9'],
+    ['NumpadDivide', '/'], ['NumpadMultiply', '*'], ['NumpadSubtract', '−'], ['NumpadAdd', '+'], ['NumpadDecimal', '.'], ['NumpadEnter', 'Entrée']];
+  var kbEl = document.getElementById('kb'), kbBtn = document.getElementById('kb-go');
+  var kbOn = false, kbHits = {}, kbLabel = {}, mainCodes = {}, mainTotal = 0;
+  function keyHtml(k, extra) {
+    kbLabel[k[0]] = kbLabel[k[0]] || (extra && /^Numpad/.test(k[0]) ? k[1] + ' (pavé)' : k[1]);
+    return '<span class="kc" data-code="' + k[0] + '"' + (k[2] ? ' style="flex-grow:' + k[2] + '"' : '') + (k[1] ? '' : ' aria-hidden="true"') + '>' + esc(k[1]) + '</span>';
+  }
+  if (kbEl) {
+    KB.forEach(function (row) { row.forEach(function (k) { if (!mainCodes[k[0]]) { mainCodes[k[0]] = 1; mainTotal++; } }); });
+    kbEl.innerHTML = '<div class="kb-status"><span id="kb-st" aria-live="polite"></span><span class="acts"><button type="button" class="btn" id="kb-reset">Recommencer</button><button type="button" class="btn" id="kb-end">Terminer le test</button></span></div>' +
+      '<div class="kb-scroll"><div class="kb-grid" aria-hidden="true">' + KB.map(function (row, i) { return '<div class="kb-row' + (i === 0 ? ' sm' : '') + '">' + row.map(function (k) { return keyHtml(k); }).join('') + '</div>'; }).join('') + '</div>' +
+      '<h3>Autres touches (selon le modèle : navigation, pavé numérique)</h3><div class="kb-extra" aria-hidden="true">' + KX.map(function (k) { return keyHtml(k, true); }).join('') + '</div></div>' +
+      '<p class="note">Disposition AZERTY affichée ; chaque touche est reconnue par sa position. La touche Fn et certaines touches système (luminosité, volume) ne sont pas visibles par le navigateur. Pendant le test, les touches n\'ont pas d\'autre effet : cliquez sur « Terminer le test » pour arrêter.</p>';
+  }
+  function kbStatus(last) {
+    var c = 0, k; for (k in kbHits) if (mainCodes[k]) c++;
+    var s = document.getElementById('kb-st');
+    if (s) s.textContent = c + ' touche' + (c > 1 ? 's' : '') + ' sur ' + mainTotal + ' du schéma principal' + (last ? ' · dernière : ' + last : '');
+  }
+  function kbStart() { if (!kbEl) return; kbOn = true; kbEl.hidden = false; kbBtn.setAttribute('aria-expanded', 'true'); kbBtn.textContent = 'Test du clavier en cours'; kbStatus(); }
+  function kbStop() { if (!kbEl || !kbOn) return; kbOn = false; kbEl.hidden = true; kbBtn.setAttribute('aria-expanded', 'false'); kbBtn.textContent = 'Tester le clavier'; }
+  function kbReset() { kbHits = {}; [].forEach.call(kbEl.querySelectorAll('.kc.hit'), function (x) { x.classList.remove('hit'); }); kbStatus(); }
+  if (kbBtn) kbBtn.onclick = function () { if (kbOn) kbStop(); else kbStart(); };
+  if (kbEl) {
+    document.getElementById('kb-reset').onclick = kbReset;
+    document.getElementById('kb-end').onclick = function () { kbStop(); kbBtn.focus(); };
+  }
+  function kbMark(ev) {
+    var code = ev.code || '', label = kbLabel[code] || (ev.key === ' ' ? 'Espace' : ev.key && ev.key !== 'Unidentified' && ev.key !== 'Dead' ? ev.key : code) || 'touche inconnue';
+    if (code) { kbHits[code] = 1; [].forEach.call(kbEl.querySelectorAll('[data-code="' + code + '"]'), function (x) { x.classList.add('hit'); }); }
+    kbStatus('« ' + label + ' »' + (code && !kbLabel[code] ? ' (hors schéma)' : ''));
+  }
+
+  // ---------- clavier global ----------
+  document.addEventListener('keydown', function (ev) {
+    if (!scrEl.hidden) {
+      var k = ev.key;
+      if (k === 'Escape' || k === 'Esc') { ev.preventDefault(); scrClose(); }
+      else if (k === 'ArrowRight' || k === 'ArrowDown' || k === ' ' || k === 'Enter' || k === 'PageDown') { ev.preventDefault(); scrStep(1); }
+      else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp' || k === 'Backspace') { ev.preventDefault(); scrStep(-1); }
+      return;
+    }
+    if (kbOn) { ev.preventDefault(); kbMark(ev); }
+  }, true);
+  // Impr. écran n'envoie que le relâchement de la touche sous Windows.
+  document.addEventListener('keyup', function (ev) { if (kbOn && scrEl.hidden) { ev.preventDefault(); if (!kbHits[ev.code]) kbMark(ev); } }, true);
+
+  route();
 })();
 </script>
 </body>

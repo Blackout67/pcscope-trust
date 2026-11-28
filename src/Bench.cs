@@ -1,5 +1,5 @@
 ﻿// PCScope TRUST — étapes 7 (test mémoire) et 8 (test processeur + chauffe).
-// Portage fidèle de app/pcscope.ps1 : R["memory"]["bandwidth"], R["cpu"]["score"/"perSecond"], R["heat"].
+// Portage fidèle de app/pcscope.ps1 (version 0.1, dans l'historique git) : R["memory"]["bandwidth"], R["cpu"]["score"/"perSecond"], R["heat"].
 using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;

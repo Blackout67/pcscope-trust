@@ -1,5 +1,30 @@
 # Journal des versions
 
+## 0.3.1 — 28/11/2026
+- Disque mesuré même sans droits administrateur : usure, heures, données écrites et température des disques NVMe, et vitesse de lecture (lecture non mise en cache de fichiers de Windows déjà présents, rien n'est écrit).
+- Nouveau contrôle « Propriété et verrouillage » (lu sur le PC, hors ligne) : PC encore géré par une entreprise (Intune, Autopilot), relié à un domaine ou à Microsoft Entra ID, chiffrement BitLocker. Un PC géré passe en « Risque élevé ».
+- Lanceur : message clair (et fenêtre gardée ouverte) si une stratégie d'entreprise bloque PowerShell ; contrôle des empreintes SHA-256 des fichiers du zip avant de demander les droits ; rapport ouvert dès la fin de l'analyse quand l'autorisation est donnée par un autre compte ; terminal de l'utilisateur jamais caché ; fichier de diagnostic sans le nom du compte Windows.
+- Chauffe : un ralentissement mesuré sur batterie n'est plus compté comme une surchauffe. La question « Branchez le chargeur » dit quoi faire sans chargeur, et la fin d'analyse signale un score mesuré sur batterie.
+- Disque : alerte de température NVMe temporaire non comptée comme une panne ; « SMART bon » au lieu de « Non mesuré » quand seul l'état SMART a pu être lu ; texte du point à négocier corrigé pour les disques sans compteur d'usure ; lecture SMART limitée à 20 s.
+- Batterie : toutes les batteries sont lues (ThinkPad avec batterie interne et amovible).
+- Licence : les licences complémentaires (mises à jour étendues ESU) ne faussent plus l'activation. Rapport : types de licence en mots simples et avertissement quand l'édition d'usine diffère de l'édition installée.
+- Carte graphique : Radeon dédiées d'entrée de gamme (530, R7 M445…) et Intel Arc A reconnues comme cartes dédiées.
+- PC fixe : Wi-Fi ou webcam absents ne sont plus un défaut.
+- Rapport et fenêtre : couleur de l'usure selon son niveau, « Vitesse de la mémoire » au lieu de « Test mémoire », chaleur décrite en mots (« Stable », « Ralentit »), noms des emplacements mémoire traduits, écran externe retiré des pièces, mention du n° de série transmis à Dell, conseils sur une ligne quand la place manque.
+
+## 0.3.0 — 28/11/2026
+- Un seul programme, en C# (`src/`), pour les deux éditions :
+  - **édition PowerShell** : `Lancer PCScope.cmd` → `app/lancer.ps1` demande les droits administrateur, compile `src/*.cs` en mémoire avec le compilateur intégré à Windows et ouvre la fenêtre de PCScope TRUST. Aucun `.exe` n'est écrit ni lancé : compatible avec le Contrôle intelligent des applications de Windows 11, même pour un zip téléchargé ;
+  - **édition .exe** : `build.ps1` → `dist\PCScope TRUST.exe` (à signer avant distribution).
+- Fenêtre de suivi des 9 étapes, avec verdict, points à négocier et scores à la fin, à la place de la console.
+- Textes de suivi accordés (« 1 emplacement libre », « âge estimé 3,2 ans ») au lieu de « emplacement(s) libre(s) », « an(s) ».
+- Données absentes notées « non mesuré » (et non 0 ou vide), requête de licence Windows limitée dans le temps, état de disque inconnu traité comme non mesuré.
+- Clé USB protégée en écriture : rapport enregistré dans `Documents\PCScope TRUST\rapports`.
+- Élévation avec un autre compte (session utilisateur standard) : le rapport s'ouvre quand même dans la session.
+- Le mode automatique (`--auto`, pour les tests) ne demande plus les droits administrateur.
+- `build.ps1` ne lance plus aucun `.exe` (icône dessinée en mémoire) ; `outils/creer-zip.ps1 -Tester` vérifie le zip comme après un vrai téléchargement.
+- Retirés : `app/pcscope.ps1` et `app/native.cs` (version 0.1, conservés dans l'historique git).
+
 ## 0.1.3 — 28/11/2026
 - Correction : une date absente (batterie, BIOS, installation) s'affichait comme un objet vide dans le rapport.
 - En préparation (non distribuée) : version `.exe` en C# dans `src/`, compilée par `build.ps1` avec le compilateur intégré à Windows. Elle doit être signée pour ne pas être bloquée par le Contrôle intelligent des applications de Windows 11.

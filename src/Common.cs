@@ -1,4 +1,4 @@
-// PCScope TRUST — socle commun (C# 5, .NET Framework 4.x intégré à Windows).
+﻿// PCScope TRUST — socle commun (C# 5, .NET Framework 4.x intégré à Windows).
 // Contrat partagé par tous les modules : Ctx (état + données du rapport), U (utilitaires), Json.
 using System;
 using System.Collections;
@@ -13,7 +13,7 @@ using System.Text.RegularExpressions;
 namespace PCScope
 {
     // État partagé de l'analyse.
-    // R = racine JSON du rapport : MÊMES clés et MÊME sens que la version PowerShell (app/pcscope.ps1),
+    // R = racine JSON du rapport : MÊMES clés et MÊME sens que la version PowerShell 0.1 (app/pcscope.ps1, dans l'historique git),
     // car app/rapport.html lit ces clés.
     // Les champs typés servent au calcul des scores (Scoring.cs) sans relire R.
     public class Ctx
@@ -56,6 +56,10 @@ namespace PCScope
         public bool LicenseQueryOk;   // false = requête de licence en échec, trop lente ou étape non faite : activation non vérifiée
         public string WinEdition;
         public int WifiCount, CamCount;
+        // Boîtier : true = portable, false = PC fixe, null = inconnu (Win32_SystemEnclosure)
+        public bool? Portable;
+        // Propriété et verrouillage : niveau ok / warn / bad (null = non lu) et texte court
+        public string OwnerLevel, OwnerText;
     }
 
     public static class U

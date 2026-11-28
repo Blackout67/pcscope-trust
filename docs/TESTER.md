@@ -8,8 +8,9 @@ Merci de tester PCScope TRUST. Vos résultats servent à régler les scores sur 
 2. **Branchez le chargeur** du PC.
 3. Double-cliquez sur `Lancer PCScope.cmd`.
    - Si Windows affiche « Windows a protégé votre ordinateur » : « Informations complémentaires » puis « Exécuter quand même ».
-   - Acceptez la demande d'autorisation (droits administrateur) : sans elle, l'état du disque n'est pas lu.
-4. Ne touchez à rien pendant le test du processeur (30 secondes). Le rapport s'ouvre ensuite dans le navigateur.
+   - Acceptez la demande d'autorisation (droits administrateur) : sans elle, le test se fait quand même, mais l'état du disque n'est pas lu.
+4. Une fenêtre noire indique « Préparation de l'analyse… » pendant quelques secondes, puis la fenêtre de PCScope TRUST s'ouvre et suit les 9 étapes.
+5. Ne touchez à rien pendant le test du processeur (30 secondes). À la fin, la fenêtre affiche le verdict et le rapport s'ouvre dans le navigateur.
 
 Rien n'est installé et rien n'est envoyé sur Internet. Le rapport est enregistré dans le dossier `rapports`.
 
@@ -20,6 +21,13 @@ Rien n'est installé et rien n'est envoyé sur Internet. Le rapport est enregist
 3. Ajoutez en une phrase ce qui vous paraît faux ou manquant (par exemple : « la batterie tient 2 h, pas 5 h »), et l'année d'achat du PC si vous la connaissez.
 
 **N'envoyez pas le rapport complet** (fichier .html) sur un site public : il contient les numéros de série de votre machine.
+
+## Si quelque chose ne va pas
+
+- Un message indique que PCScope TRUST n'a pas pu se préparer : décompressez à nouveau le zip **complet** (dossiers `app` et `src` compris), puis relancez. Si le message revient, envoyez le fichier `PCScope_erreur.txt` indiqué dans la fenêtre noire **en message privé** à la personne qui vous a donné l'outil, jamais sur un site public (ticket GitHub compris) : il peut contenir des chemins de votre PC. Le nom de votre compte Windows y est remplacé par `<utilisateur>`, mais relisez-le avant de l'envoyer.
+- Un message indique que les fichiers ont changé depuis la création du zip : par sécurité, l'analyse ne démarre pas. Décompressez à nouveau le zip d'origine.
+- Un message parle d'une stratégie de sécurité d'entreprise : ce PC bloque PowerShell (PC géré par une entreprise). L'édition PowerShell ne peut pas fonctionner dessus.
+- Le rapport n'a pas pu être enregistré : la clé est peut-être protégée en écriture. Copiez le dossier sur le bureau et relancez. (Si la clé est protégée, le rapport peut aussi être enregistré dans `Documents\PCScope TRUST\rapports` du PC analysé.)
 
 ## Problèmes connus
 

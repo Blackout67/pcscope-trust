@@ -14,3 +14,5 @@ labels: test
 **Ce qui paraît faux ou manquant :**
 
 **Capture du résumé** (masquez les numéros de série) :
+
+> Ne joignez ici ni le rapport complet (.html), ni le fichier `PCScope_erreur.txt` : ce ticket est public. Envoyez-les en message privé si on vous les demande.
