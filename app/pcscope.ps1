@@ -5,7 +5,7 @@ param([switch]$NoElevate, [switch]$Auto, [int]$CpuSeconds = 30)
 $ErrorActionPreference = 'SilentlyContinue'
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 $Root = Split-Path $PSScriptRoot -Parent
-$Version = '0.1.1'
+$Version = '0.1.2'
 
 # ---------- Droits administrateur (SMART, NVMe, test disque) ----------
 $IsAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)

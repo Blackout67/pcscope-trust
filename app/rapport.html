@@ -254,7 +254,7 @@ h3{font-size:14px;font-weight:600;margin-bottom:8px}
   r += '<a class="card" href="#age"><div class="n">Âge</div><div class="v">' + (A.years != null ? 'Environ ' + n(A.years, 0) + ' an' + (A.years >= 1.5 ? 's' : '') : 'Inconnu') + '</div><div class="s ' + V.age.s + '"><span class="dot"></span>' + esc(V.age.t) + '</div></a>';
   r += '<a class="card" href="#windows"><div class="n">Windows</div><div class="v">' + esc((W.edition || '').replace('Microsoft ', '')) + '</div><div class="s ' + V.windows.s + '"><span class="dot"></span>' + esc(V.windows.t) + '</div></a>';
   r += '</div>';
-  r += '<div class="foot"><a class="btn" href="#controles">Contrôles réalisés</a><button class="btn fill" id="pdf">Exporter en PDF</button></div>';
+  r += '<div class="foot"><button class="btn" id="share">Copier le résumé du test</button><button class="btn fill" id="pdf">Exporter en PDF</button></div>';
   r += '<p class="privacy">Rapport créé sur cette machine, hors ligne. Aucune donnée n\'a été envoyée. PCScope TRUST v' + esc(D.version) + '.</p>';
   r += '</section>';
 
@@ -352,6 +352,25 @@ h3{font-size:14px;font-weight:600;margin-bottom:8px}
   theme(saved || 'dark');
   [].forEach.call(document.querySelectorAll('[data-theme]'), function (b) { b.onclick = function () { theme(b.getAttribute('data-theme')); }; });
   document.getElementById('pdf').onclick = function () { var t = document.body.className; theme('light'); setTimeout(function () { window.print(); theme(t); }, 50); };
+  // Résumé texte sans numéro de série, à envoyer par message pour calibrer les scores.
+  document.getElementById('share').onclick = function () {
+    function x(v, d) { return v == null ? '?' : n(v, d); }
+    var t = [
+      'PCScope TRUST v' + D.version + ' : résumé de test',
+      'PC : ' + (M.brand || '') + ' ' + (M.model || '') + (A.years != null ? ' (environ ' + x(A.years, 0) + ' ans)' : ''),
+      'Processeur : ' + (C.name || '?') + ' · Mémoire : ' + x(RAM.totalGB) + ' Go ' + (RAM.type || '') + ' · Graphique : ' + (gpu.name || '?'),
+      'Disque : ' + (disk.name || '?') + ' · ' + x(disk.sizeGB) + ' Go',
+      'Usure ' + x(S.wear) + '/100 (batterie ' + x(wp.battery) + ', disque ' + x(wp.disk) + ', chaleur ' + x(wp.heat) + ', âge ' + x(wp.age) + ')',
+      'Performance ' + x(S.perf) + '/100 (processeur ' + x(pp.cpu) + ', mémoire ' + x(pp.memory) + ', disque ' + x(pp.disk) + ', graphique ' + x(pp.gpu) + ')',
+      'Mesures : processeur ' + x(C.score) + ' M op/s · mémoire ' + x(RAM.bandwidth, 1) + ' Go/s · lecture ' + x(disk.readMB) + ' Mo/s · chaleur ' + x(H.idle) + ' → ' + x(H.max) + ' °C · régime tenu ' + x(H.sustainedPct) + ' %' + (H.throttle ? ' (ralentit)' : ''),
+      'Batterie : ' + (B.present ? x(B.health) + ' % · ' + (B.cycles ? B.cycles + ' cycles' : 'cycles non fournis') : 'absente') + ' · Disque : ' + (disk.wear != null ? disk.wear + ' % d\'usure' : 'usure ?') + (disk.writtenTB != null ? ', ' + x(disk.writtenTB, 1) + ' To écrits' : '') + (disk.hours ? ', ' + x(disk.hours) + ' h' : ''),
+      'Verdict : ' + vd.t + ' · Contrôles ' + D.checksDone + '/' + D.checksTotal + ' · Secteur : ' + (D.onAC ? 'oui' : 'non') + ' · Admin : ' + (D.admin ? 'oui' : 'non')
+    ].join('\n');
+    var btn = this;
+    function done() { btn.textContent = 'Résumé copié'; }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, fallback); else fallback();
+    function fallback() { var ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) { alert(t); } document.body.removeChild(ta); }
+  };
   var cp = document.getElementById('copy'); if (cp) cp.onclick = function () { var s = M.serial || ''; if (navigator.clipboard) navigator.clipboard.writeText(s); cp.textContent = 'Copié : ' + s; };
   document.title = 'PCScope TRUST — ' + (M.brand || '') + ' ' + (M.model || '');
 })();

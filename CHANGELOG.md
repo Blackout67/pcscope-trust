@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.1.2 — 28/11/2026
+- Bouton « Copier le résumé du test » : résultats à envoyer par message, sans numéro de série.
+- Guide des testeurs réécrit ; zip de test (`outils/creer-zip.ps1`).
+
 ## 0.1.1 — 28/11/2026
 - Carte graphique : reconnaissance des noms contenant (R) ou (TM) (ex. Intel Iris Xe).
 - Référence « 100 » du processeur relevée (PC portable haut de gamme 2026).
