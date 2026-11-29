@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PCScope TRUST — check a used laptop before you buy it</title>
+<meta name="description" content="Free offline tool for Windows: battery and disk wear, heat, performance, original parts. A clear verdict in 2 minutes, at the seller's place.">
+<link rel="alternate" hreflang="fr" href="../">
+<style>
+:root{
+  --navy:#071426; --navy2:#0B1A33; --navy3:#0E1E36; --ink:#0B1626; --ink2:#4A586B; --ink3:#748196;
+  --bg:#F5F7FA; --card:#FFFFFF; --line:#E3E8EF; --track:#E7ECF2;
+  --accent:#0868D8; --accent-l:#3D9BFF; --cyan:#00D4E8; --cyan-d:#0AA5BA;
+  --ok:#14864F; --warn:#B86E00; --bad:#C62828;
+  --shadow:0 1px 2px rgba(16,24,40,.06),0 8px 24px -6px rgba(16,24,40,.12);
+  --shadow-lg:0 2px 6px rgba(16,24,40,.08),0 24px 48px -12px rgba(16,24,40,.22);
+  --r:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{font-family:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;font-size:16px;line-height:1.6;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+.D{font-family:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+.num{font-variant-numeric:tabular-nums}
+.wrap{max-width:1140px;margin:0 auto;padding:0 28px}
+img{max-width:100%;height:auto}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent-l);outline-offset:3px;border-radius:6px}
+h1,h2,h3{font-family:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;letter-spacing:-.02em;line-height:1.15}
+h2{font-size:34px;font-weight:650;margin-bottom:12px}
+.lead{font-size:18px;color:var(--ink2);max-width:640px}
+.kicker{font-size:15px;font-weight:600;color:var(--accent);margin-bottom:8px}
+section{padding:88px 0}
+
+/* ---------- Boutons ---------- */
+.btn{display:inline-flex;align-items:center;gap:10px;font:inherit;font-weight:600;font-size:16px;padding:14px 22px;border-radius:10px;border:1px solid transparent;cursor:pointer;text-decoration:none!important;transition:transform .15s ease,box-shadow .15s ease}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{color:#fff;background:linear-gradient(180deg,#2F8BF0 0%,var(--accent) 100%);box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 8px 20px -8px rgba(8,104,216,.7)}
+.btn-ghost{color:#E9EEF5;border-color:rgba(233,238,245,.22);background:rgba(255,255,255,.04)}
+.btn-ghost:hover{border-color:rgba(233,238,245,.4)}
+.btn small{font-weight:400;opacity:.8;font-size:13px}
+
+/* ---------- En-tête ---------- */
+header.top{position:sticky;top:0;z-index:20;background:var(--navy);border-bottom:1px solid rgba(255,255,255,.06)}
+.top .wrap{display:flex;align-items:center;gap:28px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;color:#EEF3F9;font-family:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;font-weight:650;font-size:17px;letter-spacing:-.01em;text-decoration:none!important}
+.brand b{font-weight:650;background:linear-gradient(90deg,var(--accent-l),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand .bt span{font-weight:400;color:#7D8CA3}
+nav.links{display:flex;gap:22px;margin-left:auto}
+nav.links a{color:#A9B6C8;font-size:15px}
+nav.links a:hover{color:#fff;text-decoration:none}
+.lang{display:flex;font-size:13px;font-weight:600;border:1px solid rgba(255,255,255,.14);border-radius:8px;overflow:hidden}
+.lang a{padding:5px 10px;color:#A9B6C8}
+.lang a.on{background:rgba(61,155,255,.18);color:#fff}
+.lang a:hover{text-decoration:none;color:#fff}
+
+/* ---------- Accueil ---------- */
+.hero{background:linear-gradient(180deg,var(--navy2) 0%,var(--navy) 100%);color:#EEF3F9;padding:72px 0 0;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+.hero h1{font-size:54px;font-weight:650;letter-spacing:-.03em;margin-bottom:20px}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--accent-l),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{color:#A9B6C8;margin-bottom:32px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.facts{display:flex;gap:8px 22px;flex-wrap:wrap;color:#A9B6C8;font-size:14px}
+.facts span{display:inline-flex;align-items:center;gap:7px}
+.facts svg{color:var(--cyan)}
+.shot{position:relative;padding-bottom:0}
+.shot img{display:block;width:100%;max-width:520px;margin-left:auto;border-radius:14px;box-shadow:0 2px 0 rgba(255,255,255,.05) inset,0 30px 60px -20px rgba(0,0,0,.7),0 12px 24px -12px rgba(0,0,0,.5);transform:translateY(40px)}
+.hero-band{height:40px}
+
+/* ---------- Chiffres ---------- */
+.stats{background:var(--card);border-bottom:1px solid var(--line)}
+.stats .wrap{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;padding-top:44px;padding-bottom:36px}
+.stat b{display:block;font-family:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;font-size:38px;font-weight:650;letter-spacing:-.03em;line-height:1.1}
+.stat span{color:var(--ink2);font-size:15px}
+
+/* ---------- Cartes ---------- */
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:26px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:40px}
+.step .n{font-family:"Cascadia Mono",Consolas,monospace;font-size:14px;font-weight:600;color:var(--accent);margin-bottom:14px;display:block}
+.step h3{font-size:20px;margin-bottom:8px}
+.step p{color:var(--ink2);font-size:15px}
+.step .tip{margin-top:14px;font-size:13.5px;color:var(--ink3);border-top:1px solid var(--line);padding-top:12px}
+
+/* ---------- Scores ---------- */
+.scores{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:40px}
+.score{display:flex;gap:24px;align-items:center;padding:30px}
+.score.u{background:linear-gradient(150deg,#FFF6EA 0%,#fff 55%)}
+.score.p{background:linear-gradient(150deg,#EAF3FE 0%,#fff 55%)}
+.score .lbl{font-size:14px;font-weight:600;color:var(--ink2)}
+.score .val{font-family:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;font-size:52px;font-weight:650;letter-spacing:-.03em;line-height:1.05}
+.score .val small{font-size:18px;color:var(--ink3);font-weight:400;letter-spacing:0}
+.score p{color:var(--ink2);font-size:15px;margin-top:6px}
+.score .parts{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:10px;font-size:13.5px;color:var(--ink3)}
+.score .parts b{color:var(--ink);font-weight:600}
+
+/* ---------- Ce qui est vérifié ---------- */
+.checks{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:40px}
+.chk{padding:20px}
+.ico{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:var(--accent);background:linear-gradient(160deg,#E3EFFD,#F3F6FA);margin-bottom:14px}
+.chk h3{font-size:16px;margin-bottom:4px;letter-spacing:-.01em}
+.chk p{font-size:13.5px;color:var(--ink2);line-height:1.5}
+
+/* ---------- Rapport ---------- */
+.split{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:center}
+ul.ticks{list-style:none;margin-top:22px}
+ul.ticks li{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line);color:var(--ink2);font-size:15.5px}
+ul.ticks li:first-child{border-top:0}
+ul.ticks li b{color:var(--ink);font-weight:600}
+ul.ticks svg{flex:none;margin-top:4px;color:var(--ok)}
+.mock{background:linear-gradient(180deg,#EAF1FB 0%,#F5F7FA 60%);border-radius:16px;padding:22px;box-shadow:var(--shadow-lg)}
+.mock .m-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
+.mock .m-head b{font-family:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;font-size:18px;letter-spacing:-.01em}
+.mock .m-head span{font-size:12px;color:var(--ink3)}
+.m2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.m-card{background:#fff;border-radius:10px;box-shadow:var(--shadow);padding:14px 16px}
+.m-card .t{font-size:12px;color:var(--ink2);font-weight:600}
+.m-card .v{font-family:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;font-size:28px;font-weight:650;letter-spacing:-.02em;line-height:1.2}
+.m-card .v small{font-size:13px;color:var(--ink3);font-weight:400}
+.m-card .s{font-size:12px;font-weight:600}
+.bar6{height:6px;border-radius:3px;background:var(--track);overflow:hidden;margin-top:8px}
+.bar6 i{display:block;height:100%;border-radius:3px}
+.m-verdict{display:flex;gap:12px;align-items:center;background:linear-gradient(100deg,#FFF4E3 0%,#fff 50%)}
+.m-badge{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;color:#fff;background:linear-gradient(160deg,#E8A33A,#B86E00);flex:none}
+.m-verdict .t2{font-weight:650;color:var(--warn);font-size:15px}
+.m-verdict .d{font-size:12.5px;color:var(--ink2)}
+.m3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+
+/* ---------- Confiance ---------- */
+.dark{background:linear-gradient(180deg,var(--navy2) 0%,var(--navy) 100%);color:#EEF3F9}
+.dark .lead{color:#A9B6C8}
+.dark .kicker{color:var(--cyan)}
+.trust{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:40px}
+.trust .card{background:#0E1E36;box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 10px 28px -8px rgba(0,0,0,.6)}
+.trust h3{font-size:17px;margin:12px 0 6px;color:#EEF3F9}
+.trust p{font-size:14px;color:#A9B6C8}
+.trust .ico{color:var(--cyan);background:linear-gradient(160deg,#16325A,#0E1E36)}
+.hash{margin-top:28px;font-size:14px;color:#A9B6C8}
+.hash code{font-family:"Cascadia Mono",Consolas,monospace;font-size:13px;color:#EEF3F9;background:#0E1E36;border-radius:6px;padding:3px 8px}
+
+/* ---------- Limites + FAQ ---------- */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:56px}
+.limits{margin-top:22px}
+.limits li{list-style:none;padding:12px 0;border-top:1px solid var(--line);color:var(--ink2);font-size:15px}
+.limits li:first-child{border-top:0}
+.limits b{color:var(--ink)}
+details{background:var(--card);border-radius:10px;box-shadow:var(--shadow);margin-top:10px}
+details summary{cursor:pointer;list-style:none;padding:16px 20px;font-weight:600;display:flex;justify-content:space-between;gap:16px}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"+";color:var(--accent);font-weight:400;font-size:22px;line-height:1}
+details[open] summary::after{content:"−"}
+details p{padding:0 20px 18px;color:var(--ink2);font-size:15px}
+
+/* ---------- Appel final + pied ---------- */
+.final{text-align:center;padding:84px 0}
+.final h2{font-size:38px}
+.final .lead{margin:0 auto 28px}
+.final .cta{justify-content:center}
+footer{background:var(--navy);color:#7D8CA3;font-size:14px;padding:28px 0}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;align-items:center}
+footer a{color:#A9B6C8}
+footer .sp{flex:1}
+
+/* ---------- Téléphone ---------- */
+@media (max-width:980px){
+  .hero .wrap,.split,.two{grid-template-columns:minmax(0,1fr);gap:36px}
+  .hero h1{font-size:40px}
+  .shot img{margin:0 auto;transform:translateY(24px)}
+  .checks{grid-template-columns:repeat(2,1fr)}
+  .trust{grid-template-columns:1fr 1fr}
+  nav.links{display:none}
+  .lang{margin-left:auto}
+}
+@media (max-width:640px){
+  section{padding:64px 0}
+  .wrap{padding:0 20px}
+  h2{font-size:28px}
+  .hero{padding-top:48px}
+  .hero h1{font-size:34px}
+  .grid3,.scores,.trust,.stats .wrap{grid-template-columns:minmax(0,1fr)}
+  .stats .wrap{gap:16px}
+  .score{flex-direction:column;align-items:flex-start}
+  .checks{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .m3{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cta .btn{width:100%;justify-content:center}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="logo" viewBox="0 0 64 64"><circle cx="27" cy="27" r="21" fill="none" stroke="#3D9BFF" stroke-width="5"/><path d="M42 42 L58 58" stroke="#3D9BFF" stroke-width="7" stroke-linecap="round"/><rect x="17" y="17" width="20" height="20" rx="2" fill="none" stroke="#EEF3F9" stroke-width="2.5"/><path d="M22 17v-4M27 17v-4M32 17v-4M22 37v4M27 37v4M32 37v4M17 22h-4M17 27h-4M17 32h-4M37 22h4M37 27h4M37 32h4" stroke="#EEF3F9" stroke-width="2"/><rect x="21" y="28" width="3" height="5" fill="#00D4E8"/><rect x="25.5" y="25" width="3" height="8" fill="#00D4E8"/><rect x="30" y="21.5" width="3" height="11.5" fill="#00D4E8"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-gh" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 2.9.8.1-.6.4-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.3 4.7-4.6 5 .4.3.7 1 .7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></symbol>
+  <symbol id="i-bat" viewBox="0 0 24 24"><rect x="3" y="7" width="16" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M21 10.5v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><rect x="5.5" y="9.5" width="7" height="5" rx="1" fill="currentColor"/></symbol>
+  <symbol id="i-disk" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 10h8M6 14h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="17.5" cy="12" r="1.3" fill="currentColor"/></symbol>
+  <symbol id="i-temp" viewBox="0 0 24 24"><path d="M10 4.5a2 2 0 0 1 4 0v9.2a4 4 0 1 1-4 0Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="17" r="1.8" fill="currentColor"/><path d="M12 15V9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="9.5" y="9.5" width="5" height="5" fill="currentColor"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-ram" viewBox="0 0 24 24"><rect x="2.5" y="7" width="19" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6.5 10v3M10.5 10v3M14.5 10v3M18.5 10v3M5 16v2.5M19 16v2.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-gpu" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="14.5" cy="11.5" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 9.5h3M6 13h3M5 17v2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-screen" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 20h6M12 16.5V20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3.5 12.5V4.5a1 1 0 0 1 1-1h8l8 8-9 9-8-8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="8" cy="8" r="1.6" fill="currentColor"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-win" viewBox="0 0 24 24"><path d="M3.5 5.5l7-1v7h-7zM12 4.3l8.5-1.3v8.5H12zM3.5 12.5h7v7l-7-1zM12 12.5h8.5V21L12 19.7z" fill="currentColor"/></symbol>
+  <symbol id="i-off" viewBox="0 0 24 24"><path d="M2 8.5a15 15 0 0 1 20 0M5.5 12a10 10 0 0 1 13 0M9 15.5a5 5 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M3 3l18 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z M4 7.5l8 4.5 8-4.5M12 12v9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="M8.5 7L3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.5-3.2 8.2-7.5 9.5-4.3-1.3-7.5-5-7.5-9.5V6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4 L21 19 H3 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="16.6" r="1.1" fill="currentColor"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#"><svg width="28" height="28"><use href="#logo"/></svg><span class="bt">PC<b>Scope</b> <span>TRUST</span></span></a>
+    <nav class="links" aria-label="Sections">
+      <a href="#comment">How it works</a>
+      <a href="#verifie">What it checks</a>
+      <a href="#confiance">Trust</a>
+      <a href="#faq">FAQ</a>
+      <a href="https://github.com/Blackout67/pcscope-trust">GitHub</a>
+    </nav>
+    <div class="lang" aria-label="Language"><a href="../" hreflang="fr">FR</a><a class="on" href="./" aria-current="true">EN</a></div>
+  </div>
+</header>
+
+<section class="hero" aria-labelledby="titre">
+  <div class="wrap">
+    <div>
+      <h1 id="titre">Check a used laptop <em>before you buy it.</em></h1>
+      <p class="lead">Battery, disk, heat, performance, original parts and Windows licence: a clear verdict and a list of points to negotiate, in 2 minutes, right at the seller's place.</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="https://github.com/Blackout67/pcscope-trust/releases/latest/download/PCScope-TRUST.zip"><svg width="20" height="20"><use href="#i-dl"/></svg>Download <small>v0.3.1 · zip · 110 KB</small></a>
+        <a class="btn btn-ghost" href="https://github.com/Blackout67/pcscope-trust"><svg width="20" height="20"><use href="#i-gh"/></svg>Source code</a>
+      </div>
+      <p class="lead" style="font-size:14px;margin:-12px 0 20px;color:#7D8CA3">The tool and its report are in French for now. An English version is planned.</p>
+      <div class="facts">
+        <span><svg width="16" height="16"><use href="#i-check"/></svg>Windows 10 and 11</span>
+        <span><svg width="16" height="16"><use href="#i-check"/></svg>Free and open source</span>
+        <span><svg width="16" height="16"><use href="#i-check"/></svg>Offline, nothing to install</span>
+      </div>
+    </div>
+    <div class="shot"><img src="../assets/fenetre-resultat.png" width="600" height="620" alt="PCScope TRUST window at the end of a check (French interface): verdict Negotiate, wear 25 out of 100, performance 36 out of 100, three points to negotiate (example)"></div>
+  </div>
+  <div class="hero-band"></div>
+</section>
+
+<div class="stats">
+  <div class="wrap">
+    <div class="stat"><b class="num">2 min</b><span>for a full check, heat test included</span></div>
+    <div class="stat"><b class="num">12 checks</b><span>battery, disk, heat, parts, licence, ownership…</span></div>
+    <div class="stat"><b class="num">0 data sent</b><span>everything happens on the PC, the report stays on your USB stick</span></div>
+  </div>
+</div>
+
+<section id="comment">
+  <div class="wrap">
+    <p class="kicker">How it works</p>
+    <h2>Three steps, no technical knowledge needed</h2>
+    <p class="lead">PCScope TRUST runs from a USB stick, on the PC you want to buy.</p>
+    <div class="grid3">
+      <div class="card step"><span class="n">01</span><h3>Copy the tool to a USB stick</h3><p>Unzip it onto a USB stick. It weighs less than 1 MB and installs nothing anywhere.</p><p class="tip">The zip comes with its SHA-256 checksum so you can verify it has not been modified.</p></div>
+      <div class="card step"><span class="n">02</span><h3>Run it at the seller's</h3><p>Plug in the laptop's charger, then double-click « Lancer PCScope ». Accept the Windows permission prompt for a complete disk check.</p><p class="tip">Don't touch anything during the processor test: 30 seconds.</p></div>
+      <div class="card step"><span class="n">03</span><h3>Read the verdict</h3><p>Good condition, negotiate or high risk, with each defect explained and what to plan for: new battery, cleaning, licence…</p><p class="tip">The report exports to PDF so you can keep it or show it.</p></div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <p class="kicker">Two scores, two questions</p>
+    <h2>Is it worn out? Is it powerful enough?</h2>
+    <p class="lead">A PC can be fast and still have a dying battery. PCScope TRUST keeps the two apart.</p>
+    <div class="scores">
+      <div class="card score u">
+        <svg width="110" height="110" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="gu" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#14864F"/><stop offset=".5" stop-color="#E8A33A"/><stop offset="1" stop-color="#C62828"/></linearGradient></defs><g transform="rotate(135 60 60)" fill="none" stroke-width="10" stroke-linecap="round"><circle cx="60" cy="60" r="50" stroke="#E7ECF2" stroke-dasharray="235.6 314.2"/><circle cx="60" cy="60" r="50" stroke="url(#gu)" stroke-dasharray="58.9 314.2"/></g></svg>
+        <div><div class="lbl">Wear</div><div class="val num">25<small> / 100</small></div><p>0 = like new, 100 = worn out. What will cost you money after the purchase.</p><div class="parts"><span><b>35%</b> battery</span><span><b>35%</b> disk</span><span><b>15%</b> heat</span><span><b>15%</b> age</span></div></div>
+      </div>
+      <div class="card score p">
+        <svg width="110" height="110" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="gp" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#0868D8"/><stop offset="1" stop-color="#0AA5BA"/></linearGradient></defs><g transform="rotate(135 60 60)" fill="none" stroke-width="10" stroke-linecap="round"><circle cx="60" cy="60" r="50" stroke="#E7ECF2" stroke-dasharray="235.6 314.2"/><circle cx="60" cy="60" r="50" stroke="url(#gp)" stroke-dasharray="84.8 314.2"/></g></svg>
+        <div><div class="lbl">Performance</div><div class="val num">36<small> / 100</small></div><p>Measured on the spot, not read from a spec sheet. 100 = new high-end laptop.</p><div class="parts"><span><b>40%</b> processor</span><span><b>25%</b> disk</span><span><b>20%</b> memory</span><span><b>15%</b> graphics</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="verifie" style="background:var(--card)">
+  <div class="wrap">
+    <p class="kicker">What it checks</p>
+    <h2>Everything a seller won't tell you</h2>
+    <p class="lead">Every item gets a verdict. Information the PC does not provide is marked “not measured”, never counted as good.</p>
+    <div class="checks">
+      <div class="card chk"><div class="ico"><svg width="20" height="20"><use href="#i-bat"/></svg></div><h3>Battery</h3><p>Original and current capacity, charge cycles.</p></div>
+      <div class="card chk"><div class="ico"><svg width="20" height="20"><use href="#i-disk"/></svg></div><h3>Disk</h3><p>SMART status, lifespan used, hours, data written, speed.</p></div>
+      <div class="card chk"><div class="ico"><svg width="20" height="20"><use href="#i-temp"/></svg></div><h3>Heat</h3><p>Temperature and throttling during 30 s of full load.</p></div>
+      <div class="card chk"><div class="ico"><svg width="20" height="20"><use href="#i-cpu"/></svg></div><h3>Processor</h3><p>Exact model, cores, actually measured power.</p></div>
+      <div class="card chk"><div class="ico"><svg width="20" height="20"><use href="#i-ram"/></svg></div><h3>Memory</h3><p>Amount, type, modules and free slots.</p></div>
+      <div class="card chk"><div class="ico"><svg width="20" height="20"><use href="#i-gpu"/></svg></div><h3>Graphics</h3><p>Integrated or dedicated card, video memory.</p></div>
+      <div class="card chk"><div class="ico"><svg width="20" height="20"><use href="#i-screen"/></svg></div><h3>Screen and ports</h3><p>Resolution, Wi-Fi, webcam, Bluetooth, pixel test.</p></div>
+      <div class="card chk"><div class="ico"><svg width="20" height="20"><use href="#i-tag"/></svg></div><h3>Original parts</h3><p>Serial numbers and a link to the manufacturer's website.</p></div>
+      <div class="card chk"><div class="ico"><svg width="20" height="20"><use href="#i-clock"/></svg></div><h3>Age</h3><p>BIOS, battery, Windows install date, replaced disk.</p></div>
+      <div class="card chk"><div class="ico"><svg width="20" height="20"><use href="#i-win"/></svg></div><h3>Windows and ownership</h3><p>Activation, dubious licence, PC still managed by a company.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap split">
+    <div>
+      <p class="kicker">The report</p>
+      <h2>A report to keep and to show</h2>
+      <p class="lead">It opens in your browser, in light or dark mode, and stays saved on the USB stick.</p>
+      <ul class="ticks">
+        <li><svg width="18" height="18"><use href="#i-check"/></svg><span><b>Points to negotiate</b>, sorted by importance, with what to plan for.</span></li>
+        <li><svg width="18" height="18"><use href="#i-check"/></svg><span><b>PDF export</b> in one click, with a clean layout.</span></li>
+        <li><svg width="18" height="18"><use href="#i-check"/></svg><span><b>Screen test</b> in full screen to spot dead pixels and stains.</span></li>
+        <li><svg width="18" height="18"><use href="#i-check"/></svg><span><b>Keyboard test</b>: each key lights up when pressed.</span></li>
+        <li><svg width="18" height="18"><use href="#i-check"/></svg><span><b>Copyable summary</b>, without serial numbers, to send by message.</span></li>
+      </ul>
+    </div>
+    <div class="mock" aria-label="Report preview (example)">
+      <div class="m-head"><b>Dell Latitude 5420</b><span>example</span></div>
+      <div class="m2">
+        <div class="m-card"><div class="t">Wear</div><div class="v num">25<small> / 100</small></div><div class="s warn">Moderate wear</div><div class="bar6"><i style="width:25%;background:linear-gradient(90deg,#14864F,#E8A33A)"></i></div></div>
+        <div class="m-card"><div class="t">Performance</div><div class="v num">36<small> / 100</small></div><div class="s" style="color:var(--accent)">Everyday use</div><div class="bar6"><i style="width:36%;background:linear-gradient(90deg,#0868D8,#0AA5BA)"></i></div></div>
+      </div>
+      <div class="m-card m-verdict"><div class="m-badge"><svg width="18" height="18"><use href="#i-warn"/></svg></div><div><div class="t2">Negotiate</div><div class="d">Battery at 59% · Windows not activated · 97 °C under load</div></div></div>
+      <div class="m3">
+        <div class="m-card"><div class="t">Battery</div><div class="v num warn" style="font-size:22px">59%</div><div class="s warn">Worn</div></div>
+        <div class="m-card"><div class="t">Disk</div><div class="v num ok" style="font-size:22px">92%</div><div class="s ok">Good</div></div>
+        <div class="m-card"><div class="t">Heat</div><div class="v num warn" style="font-size:22px">97 °C</div><div class="s warn">Runs hot</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="confiance" class="dark">
+  <div class="wrap">
+    <p class="kicker">Trust and privacy</p>
+    <h2>A tool with nothing to hide</h2>
+    <p class="lead">You are running a program on someone else's computer: it has to be beyond reproach.</p>
+    <div class="trust">
+      <div class="card"><div class="ico"><svg width="20" height="20"><use href="#i-off"/></svg></div><h3>Offline</h3><p>No data is sent. The only Internet link, the manufacturer's website, opens only if you click it.</p></div>
+      <div class="card"><div class="ico"><svg width="20" height="20"><use href="#i-box"/></svg></div><h3>Nothing installed</h3><p>No driver, no service, no trace left on the seller's PC.</p></div>
+      <div class="card"><div class="ico"><svg width="20" height="20"><use href="#i-code"/></svg></div><h3>Open code</h3><p>All the code is public under the GPL-3.0 licence. Anyone can read, check and improve it.</p></div>
+      <div class="card"><div class="ico"><svg width="20" height="20"><use href="#i-shield"/></svg></div><h3>Verified files</h3><p>Before starting, the tool checks that none of its files has been modified.</p></div>
+    </div>
+    <p class="hash">Every version is published on GitHub with the SHA-256 checksum of its zip: <a href="https://github.com/Blackout67/pcscope-trust/releases" style="color:#7FC4FF">see the releases</a>.</p>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap two">
+    <div>
+      <p class="kicker">To be honest</p>
+      <h2>What the tool does not test</h2>
+      <ul class="limits">
+        <li><b>Memory errors</b>: they require rebooting into Memtest86+, at least 30 minutes.</li>
+        <li><b>Sound, hinge, worn keys</b>: check them by hand.</li>
+        <li><b>Each port</b>: plug the USB stick into each one.</li>
+        <li><b>History</b>: software spots inconsistencies, it cannot certify a repair.</li>
+      </ul>
+    </div>
+    <div>
+      <p class="kicker">Questions</p>
+      <h2>Frequently asked questions</h2>
+      <details><summary>Windows says “Windows protected your PC”</summary><p>This is normal for a downloaded, unsigned file. Click “More info”, then “Run anyway”.</p></details>
+      <details><summary>Why a .cmd file and not an .exe?</summary><p>Windows 11 blocks .exe files that are not yet signed by a recognised authority. The launcher uses PowerShell, already built into Windows, and opens exactly the same application. A signed .exe will come later.</p></details>
+      <details><summary>Do I need to accept administrator rights?</summary><p>It is recommended: they allow a complete disk check. Without them, the check still runs and the report shows what is missing.</p></details>
+      <details><summary>What about Mac or Linux?</summary><p>No, PCScope TRUST is made for PCs running Windows 10 and 11.</p></details>
+      <details><summary>Can the seller cheat?</summary><p>Software can't see everything, but it spots many inconsistencies: a disk older than the machine, a pirated Windows licence, a PC still managed by a company.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="dark final">
+  <div class="wrap">
+    <h2>Your next used PC, with no bad surprises</h2>
+    <p class="lead">Free, offline, two minutes at the seller's.</p>
+    <div class="cta"><a class="btn btn-primary" href="https://github.com/Blackout67/pcscope-trust/releases/latest/download/PCScope-TRUST.zip"><svg width="20" height="20"><use href="#i-dl"/></svg>Download PCScope TRUST</a></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="#" style="font-size:15px"><svg width="22" height="22"><use href="#logo"/></svg><span class="bt">PC<b>Scope</b> <span>TRUST</span></span></a>
+    <span class="sp"></span>
+    <a href="https://github.com/Blackout67/pcscope-trust">GitHub</a>
+    <a href="https://github.com/Blackout67/pcscope-trust/releases">Releases</a>
+    <a href="https://github.com/Blackout67/pcscope-trust/blob/main/LICENSE">GPL-3.0 licence</a>
+    <span>Version 0.3.1</span>
+  </div>
+</footer>
+</body>
+</html>
