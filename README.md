@@ -121,3 +121,7 @@ Windows 10 et 11, 64 bits. PowerShell 5.1 et .NET Framework 4.x (inclus dans Win
 - v0.x : tests sur de nombreux PC, calibrage des scores (édition PowerShell).
 - v1.0 : `PCScope TRUST.exe` signé par une autorité reconnue.
 - Site web de téléchargement.
+
+## Licence
+
+Logiciel libre sous [licence MIT](LICENSE) : utilisation, modification et redistribution autorisées, en gardant la mention de l'auteur.
