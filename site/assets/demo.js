@@ -33,10 +33,10 @@
     steps: [
       { t: 'Plug in the charger', d: 'On battery, Windows throttles the processor and skews the test. Click the battery icon, bottom right.' },
       { t: 'Open the USB stick', d: 'PCScope TRUST runs from the stick: nothing gets installed on the seller\u2019s PC.' },
-      { t: 'Run \u00AB Lancer PCScope \u00BB', d: 'In real life, double-click it. Here, one click is enough.' },
+      { t: 'Run \u00AB\u00A0Lancer PCScope\u00A0\u00BB', d: 'In real life, double-click it. Here, one click is enough.' },
       { t: 'Accept the Windows prompt', d: 'It allows a complete disk check. If you decline, the check still runs.' },
       { t: 'Let the check run', d: '9 steps, about 2 minutes in real life. Don\u2019t touch anything during the processor test. Sped up here.' },
-      { t: 'Read the verdict', d: '\u00AB \u00C0 n\u00E9gocier \u00BB means negotiate: the machine works, but 3 points bring the price down. The app is in French for now. Open the report.' }
+      { t: 'Read the verdict', d: '\u00AB\u00A0\u00C0 n\u00E9gocier\u00A0\u00BB means negotiate: the machine works, but 3 points bring the price down. The app is in French for now. Open the report.' }
     ],
     end: { t: 'The report stays on the stick', d: 'Export it to PDF or copy the summary, without serial numbers, to send by message.' }
   } : {
@@ -56,10 +56,10 @@
     steps: [
       { t: 'Branchez le chargeur', d: 'Sur batterie, Windows bride le processeur et fausse le test. Cliquez sur l\u2019icône de batterie, en bas à droite.' },
       { t: 'Ouvrez la clé USB', d: 'PCScope TRUST se lance depuis la clé : rien ne s\u2019installe sur le PC du vendeur.' },
-      { t: 'Lancez \u00AB Lancer PCScope \u00BB', d: 'En vrai, double-cliquez dessus. Ici, un clic suffit.' },
+      { t: 'Lancez \u00AB\u00A0Lancer PCScope\u00A0\u00BB', d: 'En vrai, double-cliquez dessus. Ici, un clic suffit.' },
       { t: 'Acceptez l\u2019autorisation Windows', d: 'Elle permet de lire l\u2019état complet du disque. Si vous refusez, l\u2019analyse se fait quand même.' },
       { t: 'Laissez faire l\u2019analyse', d: '9 étapes, environ 2 minutes en vrai. Ne touchez à rien pendant le test du processeur. Ici, c\u2019est accéléré.' },
-      { t: 'Lisez le verdict', d: '\u00AB À négocier \u00BB : la machine est utilisable, mais 3 points font baisser le prix. Ouvrez le rapport.' }
+      { t: 'Lisez le verdict', d: '\u00AB\u00A0À négocier\u00A0\u00BB : la machine est utilisable, mais 3 points font baisser le prix. Ouvrez le rapport.' }
     ],
     end: { t: 'Le rapport reste sur la clé', d: 'Exportez-le en PDF ou copiez le résumé, sans numéro de série, pour l\u2019envoyer par message.' }
   };
