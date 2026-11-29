@@ -48,18 +48,19 @@ nav.links a:hover{color:var(--ink);text-decoration:none}
 .lang a:hover{text-decoration:none;color:var(--ink)}
 
 /* ---------- Accueil ---------- */
-.hero{background:linear-gradient(180deg,var(--tint) 0%,var(--bg) 62%);padding:76px 0 72px;text-align:center}
+.hero{background:linear-gradient(180deg,var(--tint) 0%,var(--bg) 62%);padding:72px 0 72px;text-align:center}
 .badge{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;color:var(--ink2);background:var(--card);border-radius:8px;padding:6px 12px;box-shadow:0 1px 2px rgba(16,24,40,.06),0 4px 12px -6px rgba(16,24,40,.12);margin-bottom:22px}
-.badge svg{color:var(--ok)}
+.badge .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px #DDF3E8}
 .hero h1{font-size:60px;font-weight:650;letter-spacing:-.03em;max-width:880px;margin:0 auto 20px}
 .hero h1 em{font-style:normal;color:var(--accent)}
-.hero .lead{margin:0 auto 32px;max-width:680px}
+.hero .lead{margin:0 auto 30px;max-width:620px}
+.hero .lead b{display:block;color:var(--ink);font-weight:600;margin-top:4px}
 .cta{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-bottom:22px}
 .facts{display:flex;gap:8px 22px;flex-wrap:wrap;justify-content:center;color:var(--ink2);font-size:14px}
 .facts span{display:inline-flex;align-items:center;gap:7px}
 .facts svg{color:var(--ok)}
-.note-en{font-size:14px;color:var(--ink3);margin:-10px auto 20px}
-.demo-zone{max-width:1080px;margin:60px auto 0;padding:0 28px}
+.note-en{font-size:14px;color:var(--ink3);margin:-4px auto 0}
+.demo-zone{max-width:1080px;margin:52px auto 0;padding:0 28px}
 .demo-note{margin-top:22px;font-size:13.5px;color:var(--ink3)}
 
 /* ---------- Chiffres ---------- */
