@@ -17,6 +17,7 @@
 
   /* ---------- Textes ---------- */
   var T = EN ? {
+    bar: 'interactive demo',
     aria: 'Interactive demo of PCScope TRUST on a Windows desktop (fictitious machine and values)',
     pc: 'This PC', usb: 'USB Drive (E:)', bin: 'Recycle Bin',
     path: 'USB Drive (E:) \u203A PCScope TRUST', name: 'Name', type: 'Type', items: '7 items',
@@ -40,6 +41,7 @@
     ],
     end: { t: 'The report stays on the stick', d: 'Export it to PDF or copy the summary, without serial numbers, to send by message.' }
   } : {
+    bar: 'démo interactive',
     aria: 'Démo interactive de PCScope TRUST sur un bureau Windows (machine et valeurs fictives)',
     pc: 'Ce PC', usb: 'Clé USB (E:)', bin: 'Corbeille',
     path: 'Clé USB (E:) \u203A PCScope TRUST', name: 'Nom', type: 'Type', items: '7 éléments',
@@ -131,7 +133,7 @@
     '</div>';
 
   root.innerHTML =
-    '<div class="lap"><div class="lid"><div class="scr" role="group" aria-label="' + T.aria + '">' +
+    '<div class="lap"><div class="fbar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><b>PCScope TRUST</b><span class="r">' + T.bar + '</span></div><div class="scr" role="group" aria-label="' + T.aria + '">' +
       '<div class="desk">' +
         '<div class="d-icons">' +
           '<button type="button" class="d-icon">' + I.pc + '<span>' + T.pc + '</span></button>' +
@@ -205,7 +207,7 @@
           '<div class="go"></div>' +
         '</div>' +
       '</div>' +
-    '</div></div><div class="base"></div></div>';
+    '</div></div>';
 
   /* ---------- Références ---------- */
   function q(s, el) { return (el || root).querySelector(s); }
