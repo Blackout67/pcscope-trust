@@ -1,5 +1,7 @@
 # PCScope TRUST
 
+**Site et téléchargement : https://blackout67.github.io/pcscope-trust/** · [English](https://blackout67.github.io/pcscope-trust/en/)
+
 **Vérifiez un PC portable Windows d'occasion avant de l'acheter.**
 
 PCScope TRUST se lance depuis une clé USB, chez le vendeur. En 2 minutes environ, il contrôle l'usure et la puissance réelle de la machine, puis donne un verdict clair et la liste des points à négocier.
