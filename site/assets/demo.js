@@ -120,7 +120,7 @@
       '<div class="m-head"><b>EXEMPLE Latitude 5420</b><span>exemple fictif</span></div>' +
       '<div class="m2">' +
         '<div class="m-card"><div class="t">Usure</div><div class="v num">25<small> / 100</small></div><div class="s warn">Usure moyenne</div><div class="bar6"><i style="width:25%;background:linear-gradient(90deg,#14864F,#E8A33A)"></i></div></div>' +
-        '<div class="m-card"><div class="t">Performance</div><div class="v num">36<small> / 100</small></div><div class="s" style="color:var(--accent)">Correcte pour un usage courant</div><div class="bar6"><i style="width:36%;background:linear-gradient(90deg,#0868D8,#0AA5BA)"></i></div></div>' +
+        '<div class="m-card"><div class="t">Performance</div><div class="v num">36<small> / 100</small></div><div class="s" style="color:var(--accent)">Correcte pour un usage courant</div><div class="bar6"><i style="width:36%;background:#0868D8"></i></div></div>' +
       '</div>' +
       '<div class="m-card m-verdict"><div class="m-badge">' + use('i-warn') + '</div><div><div class="t2">À négocier</div><div class="d">Batterie à 59 % · chauffe 92 °C · Windows non activé</div></div></div>' +
       '<div class="m3">' +
