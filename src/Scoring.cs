@@ -57,12 +57,18 @@ namespace PCScope
             if (Truthy(maxT) || sustained != null)
             {
                 double h = 0;
+                // Les portables récents sont conçus pour monter à 90-95 °C en pleine charge : ce n'est un
+                // problème que si le processeur ralentit, dépasse 95 °C, ou chauffe déjà au repos (≥ 70 °C).
+                // Seuils de verdict inchangés : ≥ 25 « Chauffe », ≥ 60 « Surchauffe ».
                 if (tempOk)
                 {
-                    if (maxT.Value >= 95) h += 45; else if (maxT.Value >= 90) h += 30; else if (maxT.Value >= 85) h += 15;
+                    if (maxT.Value >= 100) h += 60; else if (maxT.Value >= 95) h += 35; else if (maxT.Value >= 90) h += 10;
                 }
                 if (throttle) h += 45;
-                if (Truthy(idle) && !sensorStatic && idle.Value >= 60) h += 15;
+                if (Truthy(idle) && !sensorStatic)
+                {
+                    if (idle.Value >= 75) h += 30; else if (idle.Value >= 70) h += 25;
+                }
                 uHeat = Clamp(h);
             }
             // Ralentissement sur batterie sans température fiable : la chauffe n'est pas mesurable (jamais « Normale » à tort).
@@ -174,7 +180,12 @@ namespace PCScope
                     Truthy(maxT) ? F(maxT) + " °C en charge, le processeur ralentit" : "le processeur ralentit sous la chaleur",
                     "nettoyage + pâte thermique"));
             else if (heatS != "ok" && heatS != "na")
-                neg.Add(N("warn", "Chauffe", F(maxT) + " °C en charge", "ventilation à nettoyer"));
+            {
+                bool hotLoad = tempOk && maxT.Value >= 95;
+                string txt = hotLoad ? F(maxT) + " °C en charge" : F(idle) + " °C au repos";
+                if (hotLoad && Truthy(idle) && !sensorStatic && idle.Value >= 70) txt += ", " + F(idle) + " °C au repos";
+                neg.Add(N(heatS, "Chauffe", txt, "ventilation à nettoyer"));
+            }
 
             string ownerS = S(ver, "owner");
             // En tête de liste : c'est le point qui peut rendre la machine inutilisable.

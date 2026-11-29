@@ -1,6 +1,7 @@
 # Journal des versions
 
 ## 0.3.1 — 28/11/2026
+- Chaleur : une température en charge jusqu'à 95 °C n'est plus un défaut quand le processeur garde sa vitesse (portables récents conçus pour ça). Défaut seulement si le processeur ralentit, dépasse 95 °C, ou chauffe déjà au repos (70 °C et plus).
 - Disque mesuré même sans droits administrateur : usure, heures, données écrites et température des disques NVMe, et vitesse de lecture (lecture non mise en cache de fichiers de Windows déjà présents, rien n'est écrit).
 - Nouveau contrôle « Propriété et verrouillage » (lu sur le PC, hors ligne) : PC encore géré par une entreprise (Intune, Autopilot), relié à un domaine ou à Microsoft Entra ID, chiffrement BitLocker. Un PC géré passe en « Risque élevé ».
 - Lanceur : message clair (et fenêtre gardée ouverte) si une stratégie d'entreprise bloque PowerShell ; contrôle des empreintes SHA-256 des fichiers du zip avant de demander les droits ; rapport ouvert dès la fin de l'analyse quand l'autorisation est donnée par un autre compte ; terminal de l'utilisateur jamais caché ; fichier de diagnostic sans le nom du compte Windows.
