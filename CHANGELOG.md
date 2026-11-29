@@ -1,5 +1,8 @@
 # Journal des versions
 
+## Non publié
+- Licence : passage de MIT à **GPL-3.0** (les versions modifiées et redistribuées doivent rester libres et citer le projet). Règle d'usage du nom et du logo : [TRADEMARK.md](TRADEMARK.md).
+
 ## 0.3.1 — 28/11/2026
 - Chaleur : une température en charge jusqu'à 95 °C n'est plus un défaut quand le processeur garde sa vitesse (portables récents conçus pour ça). Défaut seulement si le processeur ralentit, dépasse 95 °C, ou chauffe déjà au repos (70 °C et plus).
 - Disque mesuré même sans droits administrateur : usure, heures, données écrites et température des disques NVMe, et vitesse de lecture (lecture non mise en cache de fichiers de Windows déjà présents, rien n'est écrit).

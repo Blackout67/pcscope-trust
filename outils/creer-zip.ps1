@@ -1,5 +1,5 @@
 ﻿# Crée le zip à partager aux testeurs (édition PowerShell) : dist\PCScope-TRUST-v<version>.zip
-# Contenu : dossier « PCScope TRUST\ » avec le lanceur, app\lancer.ps1, app\rapport.html, src\*.cs, README.md, COMMENT TESTER.txt.
+# Contenu : dossier « PCScope TRUST\ » avec le lanceur, app\lancer.ps1, app\rapport.html, src\*.cs, README.md, LICENSE (GPL-3.0), TRADEMARK.md, COMMENT TESTER.txt.
 # La copie de app\lancer.ps1 reçoit les empreintes SHA-256 de src\*.cs et app\rapport.html (contrôle au lancement).
 # Usage :  powershell -NoProfile -ExecutionPolicy Bypass -File outils\creer-zip.ps1 [-Tester]
 #   -Tester : décompresse le zip dans %TEMP%, marque chaque fichier « téléchargé depuis Internet » (comme un vrai
@@ -20,7 +20,7 @@ New-Item -ItemType Directory -Force -Path (Join-Path $stage 'app'), (Join-Path $
 Copy-Item -LiteralPath (Join-Path $root 'Lancer PCScope.cmd') -Destination $stage
 Copy-Item -LiteralPath (Join-Path $root 'app\lancer.ps1'), (Join-Path $root 'app\rapport.html') -Destination (Join-Path $stage 'app')
 Copy-Item -Path (Join-Path $root 'src\*.cs') -Destination (Join-Path $stage 'src')
-Copy-Item -LiteralPath (Join-Path $root 'README.md') -Destination $stage
+Copy-Item -LiteralPath (Join-Path $root 'README.md'), (Join-Path $root 'LICENSE'), (Join-Path $root 'TRADEMARK.md') -Destination $stage
 Copy-Item -LiteralPath (Join-Path $root 'docs\TESTER.md') -Destination (Join-Path $stage 'COMMENT TESTER.txt')
 
 # Empreintes SHA-256 du code et du modèle de rapport, écrites dans la copie de app\lancer.ps1 :

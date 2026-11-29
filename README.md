@@ -124,4 +124,8 @@ Windows 10 et 11, 64 bits. PowerShell 5.1 et .NET Framework 4.x (inclus dans Win
 
 ## Licence
 
-Logiciel libre sous [licence MIT](LICENSE) : utilisation, modification et redistribution autorisées, en gardant la mention de l'auteur.
+Copyright © 2026 Blackout67.
+
+Logiciel libre sous [licence GPL-3.0](LICENSE) : vous pouvez l'utiliser, l'étudier, le modifier et le redistribuer. Toute version modifiée et redistribuée doit rester sous GPL-3.0, avec son code source, et citer le projet d'origine.
+
+Le nom « PCScope TRUST » et le logo ne sont pas couverts par la licence : une version modifiée doit porter un autre nom et un autre logo. Voir [TRADEMARK.md](TRADEMARK.md).
