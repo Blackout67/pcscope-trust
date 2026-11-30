@@ -5,7 +5,9 @@
 # Usage :  powershell -NoProfile -ExecutionPolicy Bypass -File outils\creer-zip.ps1 [-Tester]
 #   -Tester : décompresse le zip dans %TEMP%, marque chaque fichier « téléchargé depuis Internet » (comme un vrai
 #             téléchargement), lance l'analyse automatique et vérifie qu'un rapport est produit, puis efface ce dossier.
-#             Vérifie aussi le lanceur seul, comme ouvert depuis l'intérieur du zip : message « Extraire tout » et code 2.
+#             Vérifie aussi le lanceur seul, comme ouvert depuis l'intérieur du zip : texte en --auto, extraction
+#             proposée puis analyse, refus d'un zip piégé du même nom.
+# La copie de « Lancer PCScope.cmd » reçoit la liste des fichiers du zip et leurs empreintes (contrôle avant extraction).
 param([switch]$Tester)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
@@ -43,6 +45,26 @@ $marker = '    # __EMPREINTES__'
 if ($text.IndexOf($marker) -lt 0) { throw 'Repère des empreintes introuvable dans app\lancer.ps1' }
 $text = $text.Replace($marker, ($lines -join "`r`n"))
 [IO.File]::WriteAllText($launcher, $text, (New-Object Text.UTF8Encoding($true)))
+
+# Liste exacte des fichiers du zip (sauf le lanceur lui-même) et leurs empreintes, écrite dans la copie de
+# « Lancer PCScope.cmd » : ouvert depuis l'intérieur du zip, il n'extrait qu'un zip identique au zip publié.
+$man = @()
+$sha = [Security.Cryptography.SHA256]::Create()
+try {
+    foreach ($f in @(Get-ChildItem -LiteralPath $stage -Recurse -File | Sort-Object FullName)) {
+        $rel = $f.FullName.Substring($stage.Length + 1).Replace('\', '/')
+        if ($rel -ceq 'Lancer PCScope.cmd') { continue }
+        if ($rel.Contains("'")) { throw "Nom de fichier avec apostrophe, non pris en charge : $rel" }
+        $h = ([BitConverter]::ToString($sha.ComputeHash([IO.File]::ReadAllBytes($f.FullName)))).Replace('-', '').ToLowerInvariant()
+        $man += "    '$rel' = '$h'"
+    }
+} finally { $sha.Dispose() }
+$cmdStage = Join-Path $stage 'Lancer PCScope.cmd'
+$ctext = [IO.File]::ReadAllText($cmdStage)
+$cmark = '    # __MANIFESTE__'
+if ($ctext.IndexOf($cmark) -lt 0) { throw 'Repère du manifeste introuvable dans Lancer PCScope.cmd' }
+$ctext = $ctext.Replace($cmark, ($man -join "`r`n"))
+[IO.File]::WriteAllText($cmdStage, $ctext, (New-Object Text.UTF8Encoding($false)))
 
 $dist = Join-Path $root 'dist'
 New-Item -ItemType Directory -Force -Path $dist | Out-Null
@@ -94,27 +116,71 @@ if ($Tester) {
             -ArgumentList ('/d /c ""' + (Join-Path $dir 'Lancer PCScope.cmd') + '" --auto --no-open --cpu-seconds 5"')
         $tamperCode = $p2.ExitCode
     }
-    # Lanceur ouvert depuis l'intérieur du zip : l'explorateur ne sort que lui, dans %TEMP%\Temp1_<nom du zip>\
-    # (Windows 10) ou %TEMP%\<GUID>_<nom du zip>.e29\ (Windows 11 récent). Les deux formes sont essayées.
-    # Attendu : message « Extraire tout » et code 2 (en --auto : texte seul, sans fenêtre ni extraction proposée).
-    $inZipCode = $null
-    $inZipText = ''
-    foreach ($tmpName in @('Temp1_PCScope-TRUST.zip', ([guid]::NewGuid().ToString() + '_PCScope-TRUST.zip.e29'))) {
+    # Lanceur ouvert depuis l'intérieur du zip : l'explorateur ne sort que lui, dans %TEMP%\Temp1_<nom du zip>\ (Windows 10)
+    # ou %TEMP%\<GUID>_<nom du zip>.e29\ (Windows 11 récent). Le zip publié (PCScope-TRUST.zip) est posé dans un faux
+    # « Téléchargements » ; PCS_ESSAI_DOSSIERS et PCS_ESSAI_REPONSE remplacent la recherche et la question (aucune fenêtre).
+    $dl = Join-Path $t 'Telechargements'
+    New-Item -ItemType Directory -Force -Path $dl | Out-Null
+    $pub = Join-Path $dl 'PCScope-TRUST.zip'
+    Copy-Item -LiteralPath $zip -Destination $pub
+    Set-Content -LiteralPath $pub -Stream Zone.Identifier -Value "[ZoneTransfer]`r`nZoneId=3" -Encoding Ascii
+    # Zip piégé : même nom, même lanceur, un fichier du code remplacé.
+    $dlBad = Join-Path $t 'Piege'
+    New-Item -ItemType Directory -Force -Path $dlBad | Out-Null
+    $bad = Join-Path $dlBad 'PCScope-TRUST.zip'
+    Copy-Item -LiteralPath $zip -Destination $bad
+    $ab = [IO.Compression.ZipFile]::Open($bad, [IO.Compression.ZipArchiveMode]::Update)
+    try {
+        $ab.GetEntry('src/Program.cs').Delete()
+        $sw = New-Object IO.StreamWriter($ab.CreateEntry('src/Program.cs').Open())
+        try { $sw.Write('// piégé') } finally { $sw.Dispose() }
+    } finally { $ab.Dispose() }
+    function Invoke-InZip([string]$tmpName, [string]$dossiers, [string]$reponse, [string]$params) {
         $inZip = Join-Path $t $tmpName
         New-Item -ItemType Directory -Force -Path $inZip | Out-Null
-        Copy-Item -LiteralPath (Join-Path $dir 'Lancer PCScope.cmd') -Destination $inZip
-        $outFile = Join-Path $t 'sortie-zip.txt'
-        $p3 = Start-Process -FilePath (Join-Path $env:WINDIR 'System32\cmd.exe') -NoNewWindow -Wait -PassThru -RedirectStandardOutput $outFile `
-            -ArgumentList ('/d /c ""' + (Join-Path $inZip 'Lancer PCScope.cmd') + '" --auto --no-open"')
-        $inZipCode = $p3.ExitCode
-        $inZipText = [IO.File]::ReadAllText($outFile)
-        if ($inZipCode -ne 2 -or $inZipText -notmatch 'Extraire tout') { break }
+        Copy-Item -LiteralPath (Join-Path $dir 'Lancer PCScope.cmd') -Destination $inZip -Force
+        $env:PCS_ESSAI_DOSSIERS = $dossiers
+        $env:PCS_ESSAI_REPONSE = $reponse
+        try {
+            $out = Join-Path $t 'sortie-zip.txt'
+            $pr = Start-Process -FilePath (Join-Path $env:WINDIR 'System32\cmd.exe') -NoNewWindow -Wait -PassThru -RedirectStandardOutput $out `
+                -ArgumentList ('/d /c ""' + (Join-Path $inZip 'Lancer PCScope.cmd') + '" ' + $params + '"')
+            return @{ Code = $pr.ExitCode; Text = [IO.File]::ReadAllText($out) }
+        } finally { Remove-Item Env:PCS_ESSAI_DOSSIERS, Env:PCS_ESSAI_REPONSE -ErrorAction SilentlyContinue }
     }
-    # Le rapport contient les numéros de série de ce PC : le dossier de test est effacé.
+    function Test-Rapport([string]$folder) {
+        $l = Join-Path $folder 'rapports\dernier.txt'
+        if (-not (Test-Path -LiteralPath $l)) { return $false }
+        $r = ([IO.File]::ReadAllText($l)).Trim()
+        return (Test-Path -LiteralPath $r) -and ([IO.File]::ReadAllText($r) -match 'window\.DATA = \{')
+    }
+    $echecs = @()
+    # 1. --auto sans essai : texte « Extraire tout », code 2, sans fenêtre ni extraction.
+    $r = Invoke-InZip 'Temp1_PCScope-TRUST.zip' '' '' '--auto --no-open'
+    if ($r.Code -ne 2 -or $r.Text -notmatch 'il manque le dossier' -or $r.Text -notmatch 'Extraire tout') { $echecs += "texte seul : code $($r.Code)" }
+    # 2. Forme Windows 10 (Temp1_…), « Oui » : dossier PCScope-TRUST à côté du zip, marqué « Internet », analyse faite.
+    $r = Invoke-InZip 'Temp1_PCScope-TRUST.zip' $dl 'Oui' '--auto --no-open --cpu-seconds 5'
+    $x1 = Join-Path $dl 'PCScope-TRUST'
+    if ($r.Code -ne 0 -or -not (Test-Rapport $x1)) { $echecs += "extraction (Temp1_) : code $($r.Code)" }
+    elseif (-not (Get-Item -LiteralPath (Join-Path $x1 'Lancer PCScope.cmd') -Stream Zone.Identifier -ErrorAction SilentlyContinue)) { $echecs += 'extraction : marque « Internet » absente' }
+    # 3. Forme Windows 11 récent (<GUID>_….zip.e29), « Oui » : nouveau dossier « PCScope-TRUST (2) », le premier intact.
+    $r = Invoke-InZip ([guid]::NewGuid().ToString() + '_PCScope-TRUST.zip.e29') $dl 'Oui' '--auto --no-open --cpu-seconds 5'
+    if ($r.Code -ne 0 -or -not (Test-Rapport (Join-Path $dl 'PCScope-TRUST (2)')) -or -not (Test-Rapport $x1)) { $echecs += "extraction (GUID) : code $($r.Code)" }
+    # 4. « Non » : code 2, rien d'extrait.
+    $before = @(Get-ChildItem -LiteralPath $dl -Directory).Count
+    $r = Invoke-InZip 'Temp2_PCScope-TRUST.zip' $dl 'Non' '--auto --no-open'
+    if ($r.Code -ne 2 -or @(Get-ChildItem -LiteralPath $dl -Directory).Count -ne $before) { $echecs += "réponse Non : code $($r.Code)" }
+    # 5. Zip piégé du même nom : refusé (message « Extraire tout », code 2), rien d'extrait.
+    $r = Invoke-InZip 'Temp3_PCScope-TRUST.zip' $dlBad 'Oui' '--auto --no-open'
+    # Le message vient de la partie PowerShell (« encore dans le zip »), pas du texte de secours du .cmd (« il manque le dossier »).
+    if ($r.Code -ne 2 -or $r.Text -notmatch 'encore dans le zip' -or $r.Text -match 'il manque le dossier' -or
+        @(Get-ChildItem -LiteralPath $dlBad -Directory).Count -ne 0) { $echecs += "zip piégé : code $($r.Code)" }
+    # Les rapports contiennent les numéros de série de ce PC : le dossier de test est effacé.
     Remove-Item -LiteralPath $t -Recurse -Force -ErrorAction SilentlyContinue
     if (-not $ok) { throw "Test du zip : aucun rapport produit (code $code)" }
     if ($tamperCode -ne 2) { throw "Test du zip : un fichier ajouté dans src n'a pas été refusé (code $tamperCode)" }
-    if ($inZipCode -ne 2 -or $inZipText -notmatch 'Extraire tout') { throw "Test du zip : lanceur seul (ouvert dans le zip) : code $inZipCode, message attendu absent" }
-    Write-Host '  Test du zip réussi : rapport produit depuis le dossier décompressé et marqué « Internet » ; fichier ajouté refusé ;' -ForegroundColor Green
-    Write-Host '  lanceur ouvert dans le zip : message « Extraire tout » (code 2).' -ForegroundColor Green
+    if ($echecs.Count) { throw ('Test du zip, lanceur ouvert dans le zip : ' + ($echecs -join ' ; ')) }
+    Write-Host '  Test du zip réussi : rapport produit depuis le dossier décompressé et marqué « Internet » ; fichier ajouté refusé.' -ForegroundColor Green
+    Write-Host '  Lanceur ouvert dans le zip : texte seul en --auto ; extraction puis analyse (Temp1_ et GUID, dossier « (2) ») ;' -ForegroundColor Green
+    Write-Host '  « Non » sans extraction ; zip piégé du même nom refusé.' -ForegroundColor Green
 }

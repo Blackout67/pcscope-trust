@@ -11,7 +11,7 @@ PCScope TRUST se lance depuis une clé USB, chez le vendeur. En 2 minutes enviro
 - **Privé** : aucune donnée n'est envoyée. Le rapport est enregistré sur la clé (ou, si elle est protégée en écriture, dans `Documents\PCScope TRUST\rapports` du PC analysé).
 - **Uniquement des outils intégrés à Windows** : aucun logiciel tiers, aucun pilote.
 
-> Projet en cours de développement (v0.3.2). Les seuils des scores seront affinés grâce aux tests sur de vrais PC.
+> Projet en cours de développement (v0.3.3). Les seuils des scores seront affinés grâce aux tests sur de vrais PC.
 
 ## Deux éditions, un seul programme
 

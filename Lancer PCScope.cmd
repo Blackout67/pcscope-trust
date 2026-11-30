@@ -21,7 +21,8 @@ pause
 exit /b %PCS_CODE%
 
 :horszip
-if defined PCS_AUTO goto :texte_zip
+rem En --auto : texte seul, sauf pendant les essais de outils\creer-zip.ps1 -Tester (PCS_ESSAI_REPONSE).
+if defined PCS_AUTO if not defined PCS_ESSAI_REPONSE goto :texte_zip
 rem Fenêtre Windows et extraction proposée : partie PowerShell placée à la fin de ce fichier (après le repère #PCS-PS1#).
 rem Codes : 0 = copie extraite lancée ; 2 = message déjà affiché ; autre = message en texte ci-dessous.
 set "PCS_SELF=%~f0"
@@ -44,14 +45,31 @@ exit /b 2
 
 #PCS-PS1#
 # Partie PowerShell, lue par les lignes ci-dessus (cmd ne va jamais jusqu'ici : « exit /b » avant).
-# Lancé depuis %TEMP%\TempN_<nom du zip>\ : retrouve le zip (Téléchargements, Bureau, clés USB), propose de
-# l'extraire dans un dossier neuf à côté de lui, puis lance la copie extraite. Sinon, explique quoi faire.
+# Lancé depuis le dossier temporaire où l'explorateur a sorti ce seul fichier du zip : retrouve le zip, vérifie qu'il
+# est exactement le zip publié (liste des fichiers et empreintes SHA-256 écrites ici par outils\creer-zip.ps1),
+# propose de l'extraire dans un dossier neuf à côté de lui, puis lance la copie extraite. Sinon, explique quoi faire.
+# Essais (outils\creer-zip.ps1 -Tester) : PCS_ESSAI_DOSSIERS remplace les dossiers fouillés, PCS_ESSAI_REPONSE (Oui ou Non)
+# remplace la question ; aucune fenêtre, la copie extraite tourne dans cette console et son code de sortie est rendu.
 $ErrorActionPreference = 'Stop'
 if ($ExecutionContext.SessionState.LanguageMode -ne 'FullLanguage') { exit 9 }
 Add-Type -AssemblyName System.Windows.Forms, System.IO.Compression, System.IO.Compression.FileSystem
 $self = $env:PCS_SELF
 $titre = 'PCScope TRUST'
-function Show-Info([string]$m) { [void][System.Windows.Forms.MessageBox]::Show($m, $titre, 'OK', 'Information') }
+$essai = $env:PCS_ESSAI_REPONSE
+function Show-Info([string]$m) {
+    if ($essai) { Write-Host $m; return }
+    [void][System.Windows.Forms.MessageBox]::Show($m, $titre, 'OK', 'Information')
+}
+
+# Fichiers du zip publié (sauf ce lanceur) et leurs empreintes SHA-256, écrits par outils\creer-zip.ps1.
+# Vide dans le dossier de développement : pas d'extraction proposée.
+$manifeste = @{
+    # __MANIFESTE__
+}
+function Get-Hex([byte[]]$b) {
+    $sha = [Security.Cryptography.SHA256]::Create()
+    try { return ([BitConverter]::ToString($sha.ComputeHash($b))).Replace('-', '').ToLowerInvariant() } finally { $sha.Dispose() }
+}
 
 # Dossier temporaire de l'explorateur (fichier à sa racine ou dans un sous-dossier) :
 # %TEMP%\Temp1_PCScope-TRUST.zip\ (forme classique, Windows 10) ou
@@ -74,64 +92,116 @@ $a1 = "PCScope TRUST est encore dans le zip : Windows n'en a sorti que ce fichie
     "3. Dans le dossier qui s'ouvre, double-cliquez sur « Lancer PCScope ».`n`n" +
     "Pas besoin de WinRAR ni de 7-Zip : Windows le fait tout seul."
 
-# Où chercher le zip : Téléchargements (vrai emplacement, même déplacé), Bureau, racine des clés USB.
-$where = New-Object 'System.Collections.Generic.List[string]'
-try { $p = (New-Object -ComObject Shell.Application).NameSpace('shell:Downloads').Self.Path; if ($p) { $where.Add($p) } } catch { }
-if ($env:USERPROFILE) { $where.Add((Join-Path $env:USERPROFILE 'Downloads')) }
-try { $where.Add([Environment]::GetFolderPath('Desktop')) } catch { }
-try { foreach ($dr in [IO.DriveInfo]::GetDrives()) { if ($dr.DriveType -eq 'Removable' -and $dr.IsReady) { $where.Add($dr.RootDirectory.FullName) } } } catch { }
-$mine = [IO.File]::ReadAllBytes($self)
-$zip = $null
-$prefix = $null
-$cands = @($where | Where-Object { $_ } | Select-Object -Unique | ForEach-Object { Join-Path $_ $zipName } |
-    Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | ForEach-Object { Get-Item -LiteralPath $_ } |
-    Sort-Object LastWriteTime -Descending)
-foreach ($c in $cands) {
-    # Seul le zip d'où vient ce fichier est accepté : même « Lancer PCScope.cmd », octet pour octet.
+# Lit tout le zip et le contrôle : exactement les fichiers publiés (ce lanceur compris), avec leurs empreintes.
+# Rend les fichiers (nom -> octets) ou $null. Un zip du même nom mais modifié (piégé) est donc refusé.
+$mine = Get-Hex ([IO.File]::ReadAllBytes($self))
+function Read-Zip([string]$path) {
+    if ($manifeste.Count -eq 0) { return $null }
+    $files = @{}
+    $z = [IO.Compression.ZipFile]::OpenRead($path)
     try {
-        $z = [IO.Compression.ZipFile]::OpenRead($c.FullName)
-        try {
-            foreach ($pre in @('', 'PCScope TRUST/')) {
-                $e = $z.GetEntry($pre + 'Lancer PCScope.cmd')
-                if (-not $e -or -not $z.GetEntry($pre + 'app/lancer.ps1')) { continue }
-                $ms = New-Object IO.MemoryStream
-                $s = $e.Open(); try { $s.CopyTo($ms) } finally { $s.Dispose() }
-                $b = $ms.ToArray()
-                if ($b.Length -eq $mine.Length -and [Convert]::ToBase64String($b) -eq [Convert]::ToBase64String($mine)) { $prefix = $pre; break }
-            }
-        } finally { $z.Dispose() }
+        if ($z.Entries.Count -ne $manifeste.Count + 1) { return $null }
+        foreach ($e in $z.Entries) {
+            $name = $e.FullName
+            if ($name -ceq 'Lancer PCScope.cmd') { $want = $mine } else { $want = $manifeste[$name] }
+            if (-not $want -or $e.Length -gt 8MB -or $files.ContainsKey($name)) { return $null }
+            $ms = New-Object IO.MemoryStream
+            $s = $e.Open(); try { $s.CopyTo($ms) } finally { $s.Dispose() }
+            $b = $ms.ToArray()
+            if ((Get-Hex $b) -cne $want) { return $null }
+            $files[$name] = $b
+        }
+    } finally { $z.Dispose() }
+    return $files
+}
+
+# Où chercher le zip : celui ouvert dans une fenêtre de l'explorateur (chemin exact, où qu'il soit), puis
+# Téléchargements (vrai emplacement, même déplacé), Bureau, racine des clés USB.
+$where = New-Object 'System.Collections.Generic.List[string]'
+if ($env:PCS_ESSAI_DOSSIERS) {
+    foreach ($p in $env:PCS_ESSAI_DOSSIERS.Split(';')) { if ($p) { $where.Add($p) } }
+} else {
+    try {
+        foreach ($w in (New-Object -ComObject Shell.Application).Windows()) {
+            try {
+                $p = [string]$w.Document.Folder.Self.Path
+                $k = $p.IndexOf('\' + $zipName, [StringComparison]::OrdinalIgnoreCase)
+                if ($k -gt 0) { $where.Add($p.Substring(0, $k)) }
+            } catch { }
+        }
     } catch { }
-    if ($null -ne $prefix) { $zip = $c; break }
+    try { $p = (New-Object -ComObject Shell.Application).NameSpace('shell:Downloads').Self.Path; if ($p) { $where.Add($p) } } catch { }
+    if ($env:USERPROFILE) { $where.Add((Join-Path $env:USERPROFILE 'Downloads')) }
+    try { $where.Add([Environment]::GetFolderPath('Desktop')) } catch { }
+    try { foreach ($dr in [IO.DriveInfo]::GetDrives()) { if ($dr.DriveType -eq 'Removable' -and $dr.IsReady) { $where.Add($dr.RootDirectory.FullName) } } } catch { }
+}
+$zip = $null
+$files = $null
+$seen = @{}
+foreach ($w in $where) {
+    $c = Join-Path $w $zipName
+    if ($seen.ContainsKey($c)) { continue }
+    $seen[$c] = $true
+    if (-not (Test-Path -LiteralPath $c -PathType Leaf)) { continue }
+    try { $files = Read-Zip $c } catch { $files = $null }
+    if ($files) { $zip = $c; break }
 }
 if (-not $zip) { Show-Info $a1; exit 2 }
 
-# Dossier neuf à côté du zip : jamais de fusion avec une ancienne version (un fichier en trop bloquerait le contrôle d'intégrité).
-$dir = $zip.DirectoryName
-$baseName = [IO.Path]::GetFileNameWithoutExtension($zip.Name)
-$dest = Join-Path $dir $baseName
-$n = 2
-while (Test-Path -LiteralPath $dest) { $dest = Join-Path $dir "$baseName ($n)"; $n++ }
+# Dossier neuf à côté du zip, jamais de fusion avec un dossier existant : extraction dans un dossier privé, puis
+# renommage vers le premier nom libre (« PCScope-TRUST », « PCScope-TRUST (2) »…). Le renommage échoue si le nom
+# a été pris entre-temps (double lancement, « Extraire tout » fait en parallèle) : on passe au nom suivant.
+$dir = [IO.Path]::GetDirectoryName($zip)
+$baseName = [IO.Path]::GetFileNameWithoutExtension($zip)
+function Get-DestName([int]$n) { if ($n -le 1) { return Join-Path $dir $baseName } else { return Join-Path $dir "$baseName ($n)" } }
+$shown = $baseName
+for ($n = 1; $n -le 99; $n++) { if (-not (Test-Path -LiteralPath (Get-DestName $n))) { $shown = [IO.Path]::GetFileName((Get-DestName $n)); break } }
 $q = "PCScope TRUST est encore dans le zip : Windows n'en a sorti que ce fichier.`n`n" +
-    "L'extraire pour vous ? Le dossier « " + [IO.Path]::GetFileName($dest) + " » sera créé à côté du zip, dans :`n" + $dir + "`n" +
+    "L'extraire pour vous ? Le dossier « $shown » sera créé à côté du zip, dans :`n$dir`n" +
     "puis l'analyse démarrera.`n`n" +
     "Non : extrayez-le vous-même (clic droit sur le zip, puis « Extraire tout… »)."
-if ([System.Windows.Forms.MessageBox]::Show($q, $titre, 'YesNo', 'Question') -ne 'Yes') { exit 2 }
+if ($essai) { $answer = $essai } else { $answer = [string][System.Windows.Forms.MessageBox]::Show($q, $titre, 'YesNo', 'Question') }
+if ($answer -ne 'Yes' -and $answer -ne 'Oui') { exit 2 }
+$tmp = Join-Path $dir ('.pcscope-extraction-' + [guid]::NewGuid().ToString('N'))
+$dest = $null
 try {
-    [IO.Compression.ZipFile]::ExtractToDirectory($zip.FullName, $dest)
+    [void][IO.Directory]::CreateDirectory($tmp)
+    foreach ($name in @($files.Keys)) {
+        $out = Join-Path $tmp ($name -replace '/', '\')
+        [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($out))
+        [IO.File]::WriteAllBytes($out, $files[$name])
+    }
+    for ($n = 1; $n -le 99 -and -not $dest; $n++) {
+        $p = Get-DestName $n
+        if (Test-Path -LiteralPath $p) { continue }
+        try { [IO.Directory]::Move($tmp, $p); $dest = $p } catch [IO.IOException] { }
+    }
+    if (-not $dest) { throw 'Aucun nom de dossier libre à côté du zip.' }
 } catch {
-    Remove-Item -LiteralPath $dest -Recurse -Force -ErrorAction SilentlyContinue
+    # Seul le dossier privé de cette extraction est effacé, jamais un dossier qui existait avant.
+    if (Test-Path -LiteralPath $tmp) { Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue }
     Show-Info ("L'extraction n'a pas pu se faire dans :`n$dir`n(emplacement protégé en écriture ou plein).`n`n" + $a1)
     exit 2
 }
 # Même marque « téléchargé depuis Internet » que le zip, comme « Extraire tout » de Windows.
 $zone = $null
-try { $zone = Get-Content -LiteralPath $zip.FullName -Stream Zone.Identifier -Raw -ErrorAction Stop } catch { }
+try { $zone = Get-Content -LiteralPath $zip -Stream Zone.Identifier -Raw -ErrorAction Stop } catch { }
 if ($zone) {
     Get-ChildItem -LiteralPath $dest -Recurse -File | ForEach-Object {
         try { Set-Content -LiteralPath $_.FullName -Stream Zone.Identifier -Value $zone -Encoding Ascii -NoNewline -ErrorAction Stop } catch { }
     }
 }
-$cmd = Join-Path $dest (($prefix -replace '/', '\') + 'Lancer PCScope.cmd')
-Start-Process -FilePath (Join-Path $env:SystemRoot 'System32\cmd.exe') -WorkingDirectory (Split-Path $cmd) `
-    -ArgumentList ('/d /c ""' + $cmd + '" ' + $env:PCS_ARGS + '"')
+# Lancement sans la résolution de chemins de PowerShell (un « [ » dans le chemin ferait échouer Start-Process).
+$cmd = Join-Path $dest 'Lancer PCScope.cmd'
+$psi = New-Object Diagnostics.ProcessStartInfo (Join-Path $env:SystemRoot 'System32\cmd.exe')
+$psi.Arguments = '/d /c ""' + $cmd + '" ' + $env:PCS_ARGS + '"'
+$psi.WorkingDirectory = $dest
+if ($essai) {
+    $psi.UseShellExecute = $false
+    $proc = [Diagnostics.Process]::Start($psi)
+    $proc.WaitForExit()
+    exit $proc.ExitCode
+}
+$psi.UseShellExecute = $true
+[void][Diagnostics.Process]::Start($psi)
 exit 0

@@ -22,8 +22,8 @@ using System.Windows.Forms;
 [assembly: AssemblyDescription("Vérification d'un PC portable d'occasion avant achat. Hors ligne, rien n'est envoyé.")]
 [assembly: AssemblyCompany("PCScope TRUST")]
 [assembly: AssemblyCopyright("PCScope TRUST")]
-[assembly: AssemblyVersion("0.3.2.0")]
-[assembly: AssemblyFileVersion("0.3.2.0")]
+[assembly: AssemblyVersion("0.3.3.0")]
+[assembly: AssemblyFileVersion("0.3.3.0")]
 
 namespace PCScope
 {
@@ -35,7 +35,7 @@ namespace PCScope
 
     public static class Program
     {
-        public const string Version = "0.3.2";
+        public const string Version = "0.3.3";
 
         // Dossier de PCScope TRUST (celui qui contient app\ et rapports\).
         // Réglé par le lanceur PowerShell ; sinon, dossier du .exe.
