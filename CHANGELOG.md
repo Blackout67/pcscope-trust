@@ -2,7 +2,7 @@
 
 ## 0.3.3 — 30/11/2026
 - Zip : les fichiers sont à la racine. « Extraire tout » donne un seul dossier `PCScope-TRUST`, au lieu de `PCScope-TRUST\PCScope TRUST`.
-- « Lancer PCScope » ouvert depuis l'intérieur du zip, sans extraire : au lieu d'une erreur PowerShell, PCScope TRUST retrouve le zip (Téléchargements, Bureau ou clé USB) et propose de l'extraire lui-même dans un dossier neuf à côté, puis lance l'analyse. Zip introuvable ou refus : message clair en 3 étapes (« Extraire tout »). Reconnaît le dossier temporaire de Windows 10 (`Temp1_…zip`) et celui de Windows 11 récent (`<GUID>_…zip.e29`).
+- « Lancer PCScope » ouvert depuis l'intérieur du zip, sans extraire : au lieu d'une erreur PowerShell, PCScope TRUST retrouve le zip (fenêtre de l'explorateur, Téléchargements, Bureau ou clé USB) et propose de l'extraire lui-même dans un dossier neuf à côté, puis lance l'analyse. Le zip n'est extrait que s'il est identique au zip publié (liste et empreintes SHA-256 de tous ses fichiers) : un zip modifié du même nom est refusé. Un dossier existant n'est jamais modifié ni effacé. Zip introuvable ou refus : message clair en 3 étapes (« Extraire tout »). Reconnaît le dossier temporaire de Windows 10 (`Temp1_…zip`) et celui de Windows 11 récent (`<GUID>_…zip.e29`).
 - Site : « Pas besoin de WinRAR ni de 7-Zip ». Démo : un seul dossier sur la clé.
 
 ## 0.3.2 — 30/11/2026
