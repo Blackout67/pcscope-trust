@@ -4,7 +4,7 @@ Merci de tester PCScope TRUST. Vos résultats servent à régler les scores sur 
 
 ## Faire le test (environ 2 minutes)
 
-1. Décompressez le zip (clic droit → « Extraire tout »), sur une clé USB ou sur le bureau.
+1. Décompressez le zip (clic droit → « Extraire tout »), sur une clé USB ou sur le bureau. Pas besoin de WinRAR ni de 7-Zip : Windows le fait tout seul.
 2. **Branchez le chargeur** du PC.
 3. Double-cliquez sur `Lancer PCScope.cmd`.
    - Si Windows affiche « Windows a protégé votre ordinateur » : « Informations complémentaires » puis « Exécuter quand même ».
@@ -24,6 +24,7 @@ Rien n'est installé et rien n'est envoyé sur Internet. Le rapport est enregist
 
 ## Si quelque chose ne va pas
 
+- Un message dit que PCScope TRUST est encore dans le zip : vous l'avez lancé sans extraire le zip. Acceptez l'extraction proposée (« Oui »), ou faites clic droit sur le zip → « Extraire tout », puis double-cliquez sur `Lancer PCScope.cmd` dans le dossier qui s'ouvre.
 - Un message indique que PCScope TRUST n'a pas pu se préparer : décompressez à nouveau le zip **complet** (dossiers `app` et `src` compris), puis relancez. Si le message revient, envoyez le fichier `PCScope_erreur.txt` indiqué dans la fenêtre noire **en message privé** à la personne qui vous a donné l'outil, jamais sur un site public (ticket GitHub compris) : il peut contenir des chemins de votre PC. Le nom de votre compte Windows y est remplacé par `<utilisateur>`, mais relisez-le avant de l'envoyer.
 - Un message indique que les fichiers ont changé depuis la création du zip : par sécurité, l'analyse ne démarre pas. Décompressez à nouveau le zip d'origine.
 - Un message parle d'une stratégie de sécurité d'entreprise : ce PC bloque PowerShell (PC géré par une entreprise). L'édition PowerShell ne peut pas fonctionner dessus.

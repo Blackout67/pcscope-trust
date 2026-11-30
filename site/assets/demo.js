@@ -21,7 +21,7 @@
   var now = new Date();
   function z(n) { return (n < 10 ? '0' : '') + n; }
   var stamp = now.getFullYear() + '-' + z(now.getMonth() + 1) + '-' + z(now.getDate()) + '_' + z(now.getHours()) + z(now.getMinutes());
-  var REPORT = 'E:\\PCScope-TRUST\\PCScope TRUST\\rapports\\PCScope_EXEMPLE-Latitude-5420_' + stamp + '.html';
+  var REPORT = 'E:\\PCScope-TRUST\\rapports\\PCScope_EXEMPLE-Latitude-5420_' + stamp + '.html';
 
   /* ---------- Textes ---------- */
   var T = EN ? {
@@ -30,7 +30,7 @@
     home: 'At home', seller: 'At the seller\u2019s',
     fHome: 'At home \u00B7 your PC', fSeller: 'At the seller\u2019s \u00B7 the PC to check',
     pc: 'This PC', usb: 'USB Drive (E:)', bin: 'Recycle Bin',
-    path: 'USB Drive (E:) \u203A PCScope-TRUST \u203A PCScope TRUST', name: 'Name', type: 'Type', size: 'Size', items: '7 items',
+    path: 'USB Drive (E:) \u203A PCScope-TRUST', name: 'Name', type: 'Type', size: 'Size', items: '7 items',
     files: [['app', 'File folder', 'dir'], ['src', 'File folder', 'dir'], ['COMMENT TESTER.txt', 'Text Document', 'txt'],
       ['Lancer PCScope.cmd', 'Windows Command Script', 'cmd'], ['LICENSE', 'File', 'doc'], ['README.md', 'MD File', 'doc'], ['TRADEMARK.md', 'MD File', 'doc']],
     sTab: 'PCScope TRUST', sUrl: 'blackout67.github.io/pcscope-trust/en/', sLinks: ['Download', 'How it works', 'FAQ'],
@@ -69,7 +69,7 @@
     home: 'Chez vous', seller: 'Chez le vendeur',
     fHome: 'Chez vous \u00B7 votre PC', fSeller: 'Chez le vendeur \u00B7 le PC à vérifier',
     pc: 'Ce PC', usb: 'Clé USB (E:)', bin: 'Corbeille',
-    path: 'Clé USB (E:) \u203A PCScope-TRUST \u203A PCScope TRUST', name: 'Nom', type: 'Type', size: 'Taille', items: '7 éléments',
+    path: 'Clé USB (E:) \u203A PCScope-TRUST', name: 'Nom', type: 'Type', size: 'Taille', items: '7 éléments',
     files: [['app', 'Dossier de fichiers', 'dir'], ['src', 'Dossier de fichiers', 'dir'], ['COMMENT TESTER.txt', 'Document texte', 'txt'],
       ['Lancer PCScope.cmd', 'Script de commandes Windows', 'cmd'], ['LICENSE', 'Fichier', 'doc'], ['README.md', 'Fichier MD', 'doc'], ['TRADEMARK.md', 'Fichier MD', 'doc']],
     sTab: 'PCScope TRUST', sUrl: 'blackout67.github.io/pcscope-trust/', sLinks: ['Télécharger', 'Comment ça marche', 'Questions'],

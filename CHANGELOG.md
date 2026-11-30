@@ -1,5 +1,10 @@
 # Journal des versions
 
+## Non publié
+- Zip : les fichiers sont à la racine. « Extraire tout » donne un seul dossier `PCScope-TRUST`, au lieu de `PCScope-TRUST\PCScope TRUST`.
+- « Lancer PCScope » ouvert depuis l'intérieur du zip, sans extraire : au lieu d'une erreur PowerShell, PCScope TRUST retrouve le zip (Téléchargements, Bureau ou clé USB) et propose de l'extraire lui-même dans un dossier neuf à côté, puis lance l'analyse. Zip introuvable ou refus : message clair en 3 étapes (« Extraire tout »). Reconnaît le dossier temporaire de Windows 10 (`Temp1_…zip`) et celui de Windows 11 récent (`<GUID>_…zip.e29`).
+- Site : « Pas besoin de WinRAR ni de 7-Zip ». Démo : un seul dossier sur la clé.
+
 ## 0.3.2 — 30/11/2026
 - Testé sous Windows 10 sur un PC de bureau (Dell OptiPlex 790, Core i5-2400, 4 Go) : l'analyse et le rapport fonctionnent.
 - Usage « Bureautique » : un PC ancien mais suffisant pour Word, Excel, le navigateur et la messagerie n'est plus marqué « non adapté ». Il faut maintenant un score de performance de 8 (au lieu de 20) et au moins 4 Go de mémoire.
