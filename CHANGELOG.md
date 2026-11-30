@@ -1,6 +1,10 @@
 # Journal des versions
 
-## Non publié
+## 0.3.2 — 30/11/2026
+- Testé sous Windows 10 sur un PC de bureau (Dell OptiPlex 790, Core i5-2400, 4 Go) : l'analyse et le rapport fonctionnent.
+- Usage « Bureautique » : un PC ancien mais suffisant pour Word, Excel, le navigateur et la messagerie n'est plus marqué « non adapté ». Il faut maintenant un score de performance de 8 (au lieu de 20) et au moins 4 Go de mémoire.
+- PC fixe sans batterie : les 2 contrôles de batterie ne comptent plus comme « non faits » (« 8 sur 10 » au lieu de « 8 sur 12 »). Sur un portable, une batterie absente reste signalée.
+- Site : démo en lecture automatique, du téléchargement au rapport (extraction du zip et copie sur la clé comprises).
 - Licence : passage de MIT à **GPL-3.0** (les versions modifiées et redistribuées doivent rester libres et citer le projet). Règle d'usage du nom et du logo : [TRADEMARK.md](TRADEMARK.md).
 
 ## 0.3.1 — 28/11/2026

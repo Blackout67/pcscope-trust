@@ -235,12 +235,15 @@ namespace PCScope
             int nDone = 0;
             for (int i = 0; i < names.Length; i++)
             {
+                // PC fixe sans batterie : les 2 contrôles de batterie ne s'appliquent pas (ni faits, ni manqués).
+                // Un portable sans batterie garde ces contrôles « non faits » : c'est un point à voir.
+                if (i < 2 && desktop && !c.BatPresent) continue;
                 checks.Add(U.O("name", names[i], "done", done[i]));
                 if (done[i]) nDone++;
             }
             c.R["checks"] = checks;
             c.R["checksDone"] = nDone;
-            c.R["checksTotal"] = names.Length;
+            c.R["checksTotal"] = checks.Count;
 
             // ---------- Verdict global ----------
             int reds = 0, oranges = 0;
@@ -254,7 +257,10 @@ namespace PCScope
             else c.R["verdict"] = U.O("s", "ok", "t", "Bon état");
 
             List<object> uses = new List<object>();
-            uses.Add(U.O("ok", Ge(perf, 20), "t", "Bureautique"));
+            // Bureautique (Word, Excel, navigateur, messagerie) : le score 100 = portable neuf haut de gamme, donc
+            // un ancien PC de bureau reste adapté. Test du 30/11/2026 : Core i5-2400, 4 Go, disque dur, score 10,
+            // utilisé tous les jours pour ce travail. Seuil 8 + au moins 4 Go (minimum de Windows 11).
+            uses.Add(U.O("ok", Ge(perf, 8) && totalGB >= 4, "t", "Bureautique"));
             uses.Add(U.O("ok", Ge(perf, 40) && totalGB >= 8, "t", "Vidéo, photo"));
             uses.Add(U.O("ok", Ge(pGpu, 45) && totalGB >= 16, "t", "Jeux récents"));
             c.R["uses"] = uses;

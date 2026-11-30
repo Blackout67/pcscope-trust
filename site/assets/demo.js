@@ -15,7 +15,7 @@
   var W = 1120;
   var ZIP = root.getAttribute('data-zip') || '#';
   /* À mettre à jour à chaque Release, comme la version affichée sur le site */
-  var VERSION = '0.3.1';
+  var VERSION = '0.3.2';
   var SIZE = EN ? '111 KB' : '111 Ko';
   var REDUCE = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   var now = new Date();
