@@ -1,85 +1,85 @@
 # PCScope TRUST
 
-**Site et téléchargement : https://blackout67.github.io/pcscope-trust/** · [English](https://blackout67.github.io/pcscope-trust/en/)
+**Website and download: https://blackout67.github.io/pcscope-trust/en/** · [Français](README.fr.md)
 
-**Vérifiez un PC portable Windows d'occasion avant de l'acheter.**
+**Check a used Windows laptop before you buy it.**
 
-PCScope TRUST se lance depuis une clé USB, chez le vendeur. En 2 minutes environ, il contrôle l'usure et la puissance réelle de la machine, puis donne un verdict clair et la liste des points à négocier.
+PCScope TRUST runs from a USB stick, at the seller's place. In about 2 minutes, it checks the wear and the real performance of the machine, then gives a clear verdict and the list of points to negotiate.
 
-- **Portable** : rien à installer, double-clic sur `Lancer PCScope.cmd`.
-- **Hors ligne** : fonctionne sans Internet.
-- **Privé** : aucune donnée n'est envoyée. Le rapport est enregistré sur la clé (ou, si elle est protégée en écriture, dans `Documents\PCScope TRUST\rapports` du PC analysé).
-- **Uniquement des outils intégrés à Windows** : aucun logiciel tiers, aucun pilote.
+- **Portable**: nothing to install, double-click `Lancer PCScope.cmd`.
+- **Offline**: works without Internet.
+- **Private**: no data is sent. The report is saved on the stick (or, if the stick is write-protected, in `Documents\PCScope TRUST\rapports` on the PC being checked).
+- **Only tools built into Windows**: no third-party software, no driver.
 
-> Projet en cours de développement (v0.3.3). Les seuils des scores seront affinés grâce aux tests sur de vrais PC.
+> Project under development (v0.3.3). Score thresholds will be fine-tuned with tests on real PCs. The program's interface and report are in French for now.
 
-## Deux éditions, un seul programme
+## Two editions, one program
 
-Le programme est écrit une seule fois, en C#, dans `src/`. Il existe sous deux formes :
+The program is written once, in C#, in `src/`. It comes in two forms:
 
-| Édition | Lancement | Pour qui |
+| Edition | How it starts | For whom |
 |---|---|---|
-| **PowerShell** (distribuée aujourd'hui) | `Lancer PCScope.cmd` → `app/lancer.ps1` compile `src/*.cs` en mémoire avec le compilateur intégré à Windows, puis ouvre la fenêtre de PCScope TRUST | Testeurs et utilisateurs, dès maintenant |
-| **.exe** (en préparation) | `PCScope TRUST.exe`, construit par `build.ps1` | Plus tard, une fois signé |
+| **PowerShell** (distributed today) | `Lancer PCScope.cmd` → `app/lancer.ps1` compiles `src/*.cs` in memory with the compiler built into Windows, then opens the PCScope TRUST window | Testers and users, right now |
+| **.exe** (in preparation) | `PCScope TRUST.exe`, built by `build.ps1` | Later, once signed |
 
-Les deux éditions exécutent exactement le même code : tester l'une revient à tester l'autre.
+Both editions run exactly the same code: testing one means testing the other.
 
-## Utilisation
+## How to use it
 
-1. Copiez le dossier sur une clé USB.
-2. Sur le PC à vérifier, **branchez le chargeur** (sur batterie, Windows bride le processeur).
-3. Double-cliquez sur `Lancer PCScope.cmd` et acceptez la demande d'autorisation Windows. Sans cette autorisation, l'analyse se fait quand même, mais l'état détaillé du disque n'est pas lisible.
-4. Une fenêtre suit les 9 étapes de l'analyse, puis affiche le verdict et les deux scores.
-5. Le rapport s'ouvre dans le navigateur. Il est enregistré dans le dossier `rapports` de la clé (ou, si la clé est protégée en écriture, dans `Documents\PCScope TRUST\rapports`). Bouton « Exporter en PDF » pour le garder.
+1. Copy the folder to a USB stick.
+2. On the PC to check, **plug in the charger** (on battery, Windows slows the processor down).
+3. Double-click `Lancer PCScope.cmd` and accept the Windows permission prompt. Without this permission, the analysis still runs, but the detailed disk health cannot be read.
+4. A window follows the 9 steps of the analysis, then shows the verdict and the two scores.
+5. The report opens in the browser. It is saved in the `rapports` folder of the stick (or, if the stick is write-protected, in `Documents\PCScope TRUST\rapports`). Use the "Exporter en PDF" button to keep it.
 
-Le rapport contient les numéros de série de la machine : ne le publiez pas. Pour partager un résultat, utilisez le bouton « Copier le résumé du test », qui n'en contient aucun.
+The report contains the machine's serial numbers: do not publish it. To share a result, use the "Copier le résumé du test" button, which contains none.
 
-## Ce qui est vérifié
+## What is checked
 
-| Élément | Ce que PCScope TRUST mesure |
+| Item | What PCScope TRUST measures |
 |---|---|
-| Batterie | Capacité d'origine et actuelle, % d'usure, cycles de charge, date de fabrication si fournie |
-| Disque | État SMART, % de durée de vie consommée, heures d'utilisation, données écrites, erreurs, température, vitesse de lecture |
-| Chaleur | Température au repos et en charge, ralentissement du processeur pendant un test de 30 s |
-| Processeur | Modèle exact, cœurs, fréquence, test de puissance |
-| Mémoire | Quantité, type, nombre de barrettes, emplacements libres, débit |
-| Carte graphique, écran | Modèle, mémoire vidéo, résolution, taille et fabricant de la dalle |
-| Ports et réseau | Wi-Fi, Bluetooth, webcam, Ethernet, lecteur SD, Thunderbolt/USB4 |
-| Pièces d'origine | Numéros de série de la machine et des pièces, lien vers le site officiel du fabricant (ouvert seulement si vous cliquez ; pour Dell, le lien contient le n° de série, qui est alors transmis à Dell) |
-| Âge | Date du BIOS, de la batterie, installation de Windows, détection d'un disque plus vieux que la machine |
-| Windows | Édition, activation, type de licence, activation douteuse (KMS), licence d'usine différente de l'édition installée |
-| Propriété | PC encore géré par une entreprise (Intune, Autopilot), relié à un domaine ou à Microsoft Entra ID, chiffrement BitLocker |
+| Battery | Original and current capacity, % wear, charge cycles, manufacturing date if available |
+| Disk | SMART status, % of lifetime used, power-on hours, data written, errors, temperature, read speed |
+| Heat | Temperature at rest and under load, processor slowdown during a 30 s test |
+| Processor | Exact model, cores, frequency, performance test |
+| Memory | Amount, type, number of modules, free slots, bandwidth |
+| Graphics, screen | Model, video memory, resolution, panel size and manufacturer |
+| Ports and network | Wi-Fi, Bluetooth, webcam, Ethernet, SD reader, Thunderbolt/USB4 |
+| Original parts | Serial numbers of the machine and its parts, link to the manufacturer's official site (opened only if you click; for Dell, the link contains the serial number, which is then sent to Dell) |
+| Age | BIOS date, battery date, Windows installation date, detection of a disk older than the machine |
+| Windows | Edition, activation, license type, dubious activation (KMS), factory license different from the installed edition |
+| Ownership | PC still managed by a company (Intune, Autopilot), joined to a domain or to Microsoft Entra ID, BitLocker encryption |
 
-## Les deux scores
+## The two scores
 
-- **Usure (0 à 100)** : 0 = comme neuf, 100 = à bout. Batterie 35 %, disque 35 %, chaleur 15 %, âge 15 %.
-- **Performance (0 à 100)** : 100 = PC portable neuf haut de gamme. Processeur 40 %, mémoire 20 %, disque 25 %, graphique 15 % (estimé d'après le modèle).
+- **Wear (0 to 100)**: 0 = like new, 100 = worn out. Battery 35%, disk 35%, heat 15%, age 15%.
+- **Performance (0 to 100)**: 100 = new high-end laptop. Processor 40%, memory 20%, disk 25%, graphics 15% (estimated from the model).
 
-Un élément que la machine ne fournit pas est signalé « non mesuré » et retiré du calcul. Il n'est jamais compté comme bon.
+An item the machine does not report is marked "not measured" and left out of the calculation. It is never counted as good.
 
-## Ce que l'outil ne teste pas
+## What the tool does not test
 
-- Les erreurs de la mémoire : il faut redémarrer sur [Memtest86+](https://memtest.org) (30 min minimum).
-- L'écran (pixels morts), le clavier, le son et chaque port physique : à vérifier à la main.
-- Un logiciel ne peut pas certifier l'historique d'une machine. Il détecte des incohérences, pas des réparations.
-- Certains PC ne fournissent ni les cycles de batterie, ni la température : c'est indiqué « non mesuré ».
+- Memory errors: you need to reboot into [Memtest86+](https://memtest.org) (30 min minimum).
+- The screen (dead pixels), the keyboard, the sound and each physical port: check them by hand.
+- Software cannot certify a machine's history. It detects inconsistencies, not repairs.
+- Some PCs report neither battery cycles nor temperature: this is shown as "not measured".
 
-## Édition .exe et Contrôle intelligent des applications
+## .exe edition and Smart App Control
 
-Sur Windows 11, le **Contrôle intelligent des applications** (Smart App Control) bloque tout `.exe` qui n'est pas signé par une autorité reconnue. `PCScope TRUST.exe` ne sera donc utilisable qu'une fois signé. L'édition PowerShell n'est pas concernée : au lancement, le compilateur intégré à Windows (`csc.exe`, signé par Microsoft) compile le code en mémoire. Seuls des programmes signés par Microsoft sont lancés ; Windows crée seulement une bibliothèque temporaire dans `%TEMP%`.
+On Windows 11, **Smart App Control** blocks any `.exe` that is not signed by a recognized authority. `PCScope TRUST.exe` will therefore only be usable once signed. The PowerShell edition is not affected: at launch, the compiler built into Windows (`csc.exe`, signed by Microsoft) compiles the code in memory. Only programs signed by Microsoft are started; Windows only creates a temporary library in `%TEMP%`.
 
-Ne désactivez pas le Contrôle intelligent des applications pour lancer l'outil : il protège le PC.
+Do not turn off Smart App Control to run the tool: it protects the PC.
 
-## Limites et sécurité
+## Limits and security
 
-- **PC verrouillés par une entreprise** : si une stratégie AppLocker ou WDAC met PowerShell en mode restreint (*Constrained Language Mode*), l'édition PowerShell ne peut pas fonctionner. Le lanceur l'explique et s'arrête ; seule l'édition `.exe` signée pourra servir sur ces PC. Même chose si une stratégie impose des scripts signés.
-- **Intégrité des fichiers** : la clé reste inscriptible (les rapports y sont enregistrés) et elle est branchée sur des PC inconnus. Le zip contient les empreintes SHA-256 du code : le lanceur refuse de démarrer si un fichier a été modifié, ajouté ou retiré. Ce contrôle arrête une modification simple ou accidentelle, pas une personne qui modifierait aussi le lanceur. Par prudence, décompressez à nouveau le zip d'origine avant chaque série d'analyses, et n'utilisez pas une copie restée sur un PC inconnu. La vraie protection viendra du `.exe` signé.
-- **Empreinte du zip** : `creer-zip.ps1` écrit l'empreinte SHA-256 du zip dans `dist\PCScope-TRUST-v<version>.zip.sha256.txt`, à publier avec le lien de téléchargement.
-- **Traces sur le PC analysé** : en cas d'erreur, un fichier de diagnostic `%TEMP%\PCScope_erreur.txt` reste sur ce PC (sans le nom du compte Windows).
+- **PCs locked down by a company**: if an AppLocker or WDAC policy puts PowerShell in *Constrained Language Mode*, the PowerShell edition cannot work. The launcher explains it and stops; only the signed `.exe` edition will work on these PCs. Same if a policy requires signed scripts.
+- **File integrity**: the stick stays writable (reports are saved on it) and it is plugged into unknown PCs. The zip contains the SHA-256 hashes of the code: the launcher refuses to start if a file was modified, added or removed. This check stops a simple or accidental change, not someone who would also modify the launcher. To be safe, unzip the original zip again before each series of checks, and do not use a copy that stayed on an unknown PC. Real protection will come from the signed `.exe`.
+- **Zip hash**: `creer-zip.ps1` writes the SHA-256 hash of the zip to `dist\PCScope-TRUST-v<version>.zip.sha256.txt`, to be published with the download link.
+- **Traces on the checked PC**: in case of error, a diagnostic file `%TEMP%\PCScope_erreur.txt` stays on that PC (without the Windows account name).
 
-## Construire (dépôt source uniquement)
+## Build (source repository only)
 
-Cette partie concerne le dépôt source : `build.ps1`, `outils/`, `design/` et `docs/` ne sont pas dans le zip des testeurs. Rien à installer : le compilateur C# de .NET Framework 4 est inclus dans Windows.
+This part is about the source repository: `build.ps1`, `outils/`, `design/` and `docs/` are not in the testers' zip. Nothing to install: the C# compiler of .NET Framework 4 is included in Windows.
 
 ```
 powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1               → dist\PCScope TRUST.exe
@@ -87,47 +87,47 @@ powershell -NoProfile -ExecutionPolicy Bypass -File outils\creer-zip.ps1    → 
 powershell -NoProfile -ExecutionPolicy Bypass -File outils\creer-zip.ps1 -Tester
 ```
 
-- `build.ps1` dessine l'icône avec le code du logo compilé en mémoire (aucun `.exe` lancé), puis compile le `.exe` en une fois, avec l'icône et le modèle du rapport intégrés.
-- `creer-zip.ps1` écrit les empreintes SHA-256 de `src/*.cs` et `app/rapport.html` dans la copie de `app/lancer.ps1` placée dans le zip.
-- `creer-zip.ps1 -Tester` décompresse le zip dans le dossier temporaire, marque chaque fichier « téléchargé depuis Internet », lance l'analyse automatique, vérifie qu'un rapport est produit, puis vérifie qu'un fichier ajouté dans `src` est refusé.
+- `build.ps1` draws the icon with the logo code compiled in memory (no `.exe` started), then compiles the `.exe` in one go, with the icon and the report template embedded.
+- `creer-zip.ps1` writes the SHA-256 hashes of `src/*.cs` and `app/rapport.html` into the copy of `app/lancer.ps1` placed in the zip.
+- `creer-zip.ps1 -Tester` unzips the zip in the temp folder, marks each file as "downloaded from the Internet", runs the automatic analysis, checks that a report is produced, then checks that a file added to `src` is refused.
 
-Options de test du lanceur (aussi acceptées par le `.exe`) :
+Launcher test options (also accepted by the `.exe`):
 
 ```
 powershell -NoProfile -ExecutionPolicy Bypass -File app\lancer.ps1 --auto --no-open --cpu-seconds 10
 ```
 
-`--auto` : sans fenêtre, sans question ni demande de droits · `--no-open` : n'ouvre pas le rapport · `--cpu-seconds N` : durée du test processeur (5 à 120 s) · `--no-elevate` : sans droits administrateur.
+`--auto`: no window, no question, no permission prompt · `--no-open`: does not open the report · `--cpu-seconds N`: length of the processor test (5 to 120 s) · `--no-elevate`: without administrator rights.
 
-Règles du code : C# 5 (compilateur intégré à Windows), Windows PowerShell 5.1, fichiers `.cs` et `.ps1` en UTF-8 avec BOM.
+Code rules: C# 5 (compiler built into Windows), Windows PowerShell 5.1, `.cs` and `.ps1` files in UTF-8 with BOM.
 
-## Structure (dépôt source)
+## Structure (source repository)
 
 ```
-Lancer PCScope.cmd   lanceur (double-clic)
-app/lancer.ps1       droits administrateur, compilation en mémoire de src/, lancement
-app/rapport.html     modèle du rapport (intégré au .exe lors de la construction)
-src/                 le programme (C#) : collecte, tests, scores, fenêtre, rapport
-build.ps1            construction de l'édition .exe
-outils/creer-zip.ps1 zip pour les testeurs
-design/              planches de design
-docs/                guide des testeurs
+Lancer PCScope.cmd   launcher (double-click)
+app/lancer.ps1       administrator rights, in-memory compilation of src/, launch
+app/rapport.html     report template (embedded in the .exe at build time)
+src/                 the program (C#): collection, tests, scores, window, report
+build.ps1            build of the .exe edition
+outils/creer-zip.ps1 zip for testers
+design/              design boards
+docs/                testers' guide
 ```
 
-## Compatibilité
+## Compatibility
 
-Windows 10 et 11, 64 bits. PowerShell 5.1 et .NET Framework 4.x (inclus dans Windows).
+Windows 10 and 11, 64-bit. PowerShell 5.1 and .NET Framework 4.x (included in Windows).
 
-## Feuille de route
+## Roadmap
 
-- v0.x : tests sur de nombreux PC, calibrage des scores (édition PowerShell).
-- v1.0 : `PCScope TRUST.exe` signé par une autorité reconnue.
-- Site web de téléchargement.
+- v0.x: tests on many PCs, score calibration (PowerShell edition).
+- v1.0: `PCScope TRUST.exe` signed by a recognized authority.
+- Download website.
 
-## Licence
+## License
 
 Copyright © 2026 Blackout67.
 
-Logiciel libre sous [licence GPL-3.0](LICENSE) : vous pouvez l'utiliser, l'étudier, le modifier et le redistribuer. Toute version modifiée et redistribuée doit rester sous GPL-3.0, avec son code source, et citer le projet d'origine.
+Free software under the [GPL-3.0 license](LICENSE): you can use, study, modify and redistribute it. Any modified and redistributed version must stay under GPL-3.0, with its source code, and credit the original project.
 
-Le nom « PCScope TRUST » et le logo ne sont pas couverts par la licence : une version modifiée doit porter un autre nom et un autre logo. Voir [TRADEMARK.md](TRADEMARK.md).
+The name "PCScope TRUST" and the logo are not covered by the license: a modified version must use another name and another logo. See [TRADEMARK.md](TRADEMARK.md).
